@@ -1,0 +1,3484 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>판재 재단 장수 계산기</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface-2: #efece4;
+    --ink: #1e293b;
+    --ink-muted: #64748b;
+    --border: #dcd6c8;
+    --accent: #b45309;
+    --accent-bg: #fef3c7;
+    --navy: #1e293b;
+    --t28: #dc2626;
+    --t28-bg: #fee2e2;
+    --t23: #b45309;
+    --t23-bg: #fef3c7;
+    --t18: #2563eb;
+    --t18-bg: #dbeafe;
+    --t15: #0891b2;
+    --t15-bg: #cffafe;
+    --t9:  #ca8a04;
+    --t9-bg:  #fef9c3;
+    --t45: #059669;
+    --t45-bg: #d1fae5;
+    --t3:  #7c3aed;
+    --t3-bg:  #ede9fe;
+    --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111827;
+      --surface: #1f2937;
+      --surface-2: #283548;
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+      --border: #374151;
+      --accent: #f59e0b;
+      --accent-bg: #451a03;
+      --navy: #0f172a;
+      --t28: #f87171;
+      --t28-bg: #7f1d1d;
+      --t23: #fbbf24;
+      --t23-bg: #451a03;
+      --t18: #60a5fa;
+      --t18-bg: #1e3a8a;
+      --t15: #22d3ee;
+      --t15-bg: #164e63;
+      --t9:  #facc15;
+      --t9-bg:  #713f12;
+      --t45: #34d399;
+      --t45-bg: #064e3b;
+      --t3:  #a78bfa;
+      --t3-bg:  #4c1d95;
+      --danger: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  header {
+    background: var(--surface);
+    color: var(--ink);
+    padding: 16px 16px 15px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .head-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .lang-select {
+    width: auto;
+    max-width: 126px;
+    min-width: 0;
+    padding: 4px 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+  .lang-select option {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px;
+    display: grid;
+    gap: 14px;
+  }
+  @media (min-width: 800px) {
+    .wrap {
+      grid-template-columns: 380px 1fr;
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #2563EB;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 82px;
+    gap: 8px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-family: inherit;
+  }
+  input:focus, select:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+  }
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip-btn:active { opacity: 0.75; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 520px) {
+    .summary-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    border-left: 4px solid var(--accent);
+  }
+  .stat-box.t28 { border-left-color: var(--t28); }
+  .stat-box.t23 { border-left-color: var(--t23); }
+  .stat-box.t18 { border-left-color: var(--t18); }
+  .stat-box.t15 { border-left-color: var(--t15); }
+  .stat-box.t9  { border-left-color: var(--t9); }
+  .stat-box.t45 { border-left-color: var(--t45); }
+  .stat-box.t3  { border-left-color: var(--t3); }
+  .stat-label { font-size: 0.75rem; color: var(--ink-muted); font-weight: 600; }
+  .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+  .stat-sub { font-size: 0.74rem; color: var(--ink-muted); margin-top: 1px; }
+
+  .add-form {
+    display: grid;
+    gap: 8px;
+    background: var(--surface-2);
+    padding: 11px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .add-row-1 {
+    display: grid;
+    grid-template-columns: 1fr 84px;
+    gap: 8px;
+  }
+  .add-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 72px;
+    gap: 8px;
+  }
+  .add-row-3 {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+  .grain-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+  .grain-preview-box {
+    width: 44px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1.5px solid var(--accent);
+    flex-shrink: 0;
+  }
+  .grain-preview-box.h {
+    background: repeating-linear-gradient(0deg, rgba(180,83,9,0.35) 0 2px, transparent 2px 6px);
+  }
+  .grain-preview-box.v {
+    background: repeating-linear-gradient(90deg, rgba(180,83,9,0.45) 0 2px, transparent 2px 6px);
+  }
+  .grain-preview-box.f {
+    background: repeating-linear-gradient(45deg, rgba(100,116,139,0.25) 0 2px, transparent 2px 6px);
+  }
+  .name-ac-wrap { position: relative; }
+  .name-ac-menu {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 40;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .name-ac-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .name-ac-item {
+    display: block;
+    flex: 1;
+    text-align: left;
+    padding: 9px 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .name-ac-del {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+  .name-ac-item:active, .name-ac-item:hover {
+    background: var(--surface-2);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  .part-list {
+    display: grid;
+    gap: 8px;
+  }
+  .part-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+  }
+  .part-main { min-width: 0; }
+  .part-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.73rem;
+    font-weight: 700;
+  }
+  .badge.t28 { background: var(--t28-bg); color: var(--t28); }
+  .badge.t23 { background: var(--t23-bg); color: var(--t23); }
+  .badge.t18 { background: var(--t18-bg); color: var(--t18); }
+  .badge.t15 { background: var(--t15-bg); color: var(--t15); }
+  .badge.t9  { background: var(--t9-bg);  color: var(--t9); }
+  .badge.t45 { background: var(--t45-bg); color: var(--t45); }
+  .badge.t3  { background: var(--t3-bg);  color: var(--t3); }
+  .edit-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .edit-box {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 2px solid var(--accent);
+    border-radius: 9px;
+    background: var(--surface-2);
+  }
+  .edit-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .btn-ghost {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .part-meta {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+  .part-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-size: 1rem;
+    padding: 4px 6px;
+    cursor: pointer;
+  }
+
+  .sheets-wrap {
+    display: grid;
+    gap: 12px;
+  }
+  .sheet-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: var(--bg);
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .grain-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    font-size: 0.78rem;
+  }
+  .grain-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-box {
+    width: 18px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid var(--ink-muted);
+    display: inline-block;
+  }
+  .legend-h {
+    background: repeating-linear-gradient(0deg, #94a3b8 0 2px, transparent 2px 5px);
+  }
+  .legend-v {
+    background: repeating-linear-gradient(90deg, #f59e0b 0 2px, transparent 2px 5px);
+  }
+  .sheet-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    background: #e5dec9;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+  }
+  .warn-box {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+  }
+  .footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .prompt-link {
+    display: inline-block;
+    padding: 9px 14px;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="tAppTitle" style="color:#2563EB;">📐 판재 재단 장수 계산기</h1>
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px; flex-wrap:nowrap;">
+    <p id="tMaker" style="font-size:0.78rem; color:var(--ink-muted); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">만든날짜 2023.12.15 · 만든사람 이성현</p>
+    <select id="langSel" class="lang-select" onchange="changeLang(this.value)">
+      <option value="ko">🇰🇷 한국어</option>
+      <option value="en">🇺🇸 English (영어)</option>
+      <option value="uz">🇺🇿 O'zbekcha (우즈베크어)</option>
+      <option value="ky">🇰🇬 Кыргызча (키르기스어)</option>
+      <option value="kk">🇰🇿 Қазақша (카자흐어)</option>
+      <option value="ru">🇷🇺 Русский (러시아어)</option>
+      <option value="uk">🇺🇦 Українська (우크라이나어)</option>
+      <option value="vi">🇻🇳 Tiếng Việt (베트남어)</option>
+      <option value="th">🇹🇭 ภาษาไทย (태국어)</option>
+      <option value="id">🇮🇩 Bahasa Indonesia (인도네시아어)</option>
+      <option value="tl">🇵🇭 Tagalog (필리핀어)</option>
+      <option value="km">🇰🇭 ខ្មែរ (캄보디아어)</option>
+      <option value="my">🇲🇲 မြန်မာ (미얀마어)</option>
+      <option value="ne">🇳🇵 नेपाली (네팔어)</option>
+      <option value="mn">🇲🇳 Монгол (몽골어)</option>
+      <option value="bn">🇧🇩 বাংলা (벵골어)</option>
+      <option value="ur">🇵🇰 اردو (우르두어)</option>
+      <option value="si">🇱🇰 සිංහල (싱할라어)</option>
+      <option value="lo">🇱🇦 ລາວ (라오스어)</option>
+      <option value="ms">🇲🇾 Bahasa Melayu (말레이어)</option>
+      <option value="fa">🇮🇷 فارسی (페르시아어)</option>
+      <option value="sw">🇰🇪 Kiswahili (스와힐리어)</option>
+      <option value="am">🇪🇹 አማርኛ (암하라어)</option>
+      <option value="ha">🇳🇬 Hausa (하우사어)</option>
+      <option value="zh">🇨🇳 中文 (중국어)</option>
+      <option value="ja">🇯🇵 日本語 (일본어)</option>
+      <option value="es">🇪🇸 Español (스페인어)</option>
+      <option value="pt">🇵🇹 Português (포르투갈어)</option>
+      <option value="fr">🇫🇷 Français (프랑스어)</option>
+      <option value="de">🇩🇪 Deutsch (독일어)</option>
+      <option value="it">🇮🇹 Italiano (이탈리아어)</option>
+      <option value="nl">🇳🇱 Nederlands (네덜란드어)</option>
+      <option value="pl">🇵🇱 Polski (폴란드어)</option>
+      <option value="tr">🇹🇷 Türkçe (튀르키예어)</option>
+      <option value="hi">🇮🇳 हिन्दी (힌디어)</option>
+      <option value="ar">🇸🇦 العربية (아랍어)</option>
+    </select>
+  </div>
+</header>
+
+<div class="wrap">
+  <div style="display:grid; gap:14px; min-width:0;">
+    <section class="card">
+      <div class="card-title" style="flex-wrap:wrap; gap:6px;">
+        <span id="tCfgTitle">원판 · 톱날 설정</span>
+        <span id="tSub" style="font-size:0.75rem; font-weight:500; color:var(--ink-muted);">원판 규격과 톱날(4mm) 반영 자동 배치</span>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label id="tBoardW">원판 가로 (mm)</label>
+          <input id="boardW" type="number" inputmode="numeric" enterkeyhint="next" value="2440" onkeydown="if(event.key==='Enter'){event.preventDefault();const el=document.getElementById('boardH');el.focus();el.select();}">
+        </div>
+        <div class="field">
+          <label id="tBoardH">원판 세로 (mm)</label>
+          <input id="boardH" type="number" inputmode="numeric" enterkeyhint="next" value="1220" onkeydown="if(event.key==='Enter'){event.preventDefault();const el=document.getElementById('kerf');el.focus();el.select();}">
+        </div>
+        <div class="field">
+          <label id="tKerf">톱날 (mm)</label>
+          <input id="kerf" type="number" inputmode="numeric" enterkeyhint="done" value="4" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
+        </div>
+      </div>
+      <div class="preset-row">
+        <button class="chip-btn" type="button" onclick="setBoard(2440,1220,4)">4×8 (2440×1220)</button>
+        <button class="chip-btn" type="button" onclick="setBoard(1830,1220,4)">4×6 (1830×1220)</button>
+        <button class="chip-btn" type="button" onclick="setBoard(1220,1220,4)">4×4 (1220×1220)</button>
+        <button id="tClearBtn" class="chip-btn" type="button" onclick="clearParts()" style="color:var(--danger)">전체 비우기</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span id="tAddTitle">부품 추가</span></div>
+      <div class="add-form">
+        <div class="add-row-1">
+          <div class="field name-ac-wrap">
+            <label id="tPartName">부품명 (선택)</label>
+            <input id="pName" type="text" placeholder="터치해서 선택 또는 직접 입력" autocomplete="off" enterkeyhint="next" onfocus="openNameMenu()" onclick="openNameMenu()" oninput="filterNameMenu()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('nameMenu').style.display='none';document.getElementById('pW').focus();}">
+            <div id="nameMenu" class="name-ac-menu"></div>
+          </div>
+          <div class="field">
+            <label id="tThick">두께</label>
+            <select id="pThick">
+              <option value="28T">28T</option>
+              <option value="23T">23T</option>
+              <option value="18T" selected>18T</option>
+              <option value="15T">15T</option>
+              <option value="9T">9T</option>
+              <option value="4.5T">4.5T</option>
+              <option value="3T">3T</option>
+            </select>
+          </div>
+        </div>
+        <div class="add-row-2">
+          <div class="field">
+            <label id="tPW">가로 (mm · ↔ 결)</label>
+            <input id="pW" type="number" inputmode="numeric" enterkeyhint="next" placeholder="600" oninput="updateGrainPreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('pH').focus();}">
+          </div>
+          <div class="field">
+            <label id="tPH">세로 (mm · ↕)</label>
+            <input id="pH" type="number" inputmode="numeric" enterkeyhint="next" placeholder="2100" oninput="updateGrainPreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();const q=document.getElementById('pQty');q.focus();q.select();}">
+          </div>
+          <div class="field">
+            <label id="tQty">장수</label>
+            <input id="pQty" type="number" inputmode="numeric" enterkeyhint="done" value="2" onkeydown="if(event.key==='Enter'){event.preventDefault();addPart();}">
+          </div>
+        </div>
+        <div class="add-row-3">
+          <div class="field">
+            <label id="tGrain">결 방향</label>
+            <select id="pGrain" onchange="updateGrainPreview()">
+              <option id="tOptH" value="fixed">가로결 (↔ 가로 방향)</option>
+              <option id="tOptV" value="vertical">세로결 (↕ 세로 방향)</option>
+              <option id="tOptF" value="free">결 무관 (회전 가능)</option>
+            </select>
+          </div>
+          <button id="tAddBtn" class="btn-primary" type="button" onclick="addPart()">+ 추가</button>
+        </div>
+        <div id="grainPreview" class="grain-preview"></div>
+      </div>
+
+      <div class="card-title" style="margin-top:4px;">
+        <span><span id="tListTitle">입력된 부품</span> (<span id="partCount">0</span>)</span>
+      </div>
+      <div id="partList" class="part-list"></div>
+    </section>
+  </div>
+
+  <div style="display:grid; gap:14px; min-width:0;">
+    <section class="card">
+      <div class="card-title">
+        <span id="tSumTitle">필요 원판 합계</span>
+        <span id="totalLoss" class="mono" style="font-size:0.82rem; color:var(--ink-muted);"></span>
+      </div>
+      <div id="summaryGrid" class="summary-grid"></div>
+      <div class="footer-actions">
+        <button id="tImgBtn" class="btn-primary" type="button" onclick="exportImage()" style="width:100%;">📥 이미지 저장 · 공유(팩스)</button>
+      </div>
+      <div id="exportMsg" style="font-size:0.78rem; color:var(--accent); margin-top:6px; font-weight:600;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span id="tLayoutTitle">원판별 재단 배치도</span>
+        <span id="sheetNote" style="font-size:0.78rem; color:var(--ink-muted);"></span>
+      </div>
+      <div class="grain-bar">
+        <div class="grain-legend">
+          <span class="legend-chip"><span class="legend-box legend-h"></span><span id="tLegH">가로결 (↔)</span></span>
+          <span class="legend-chip"><span class="legend-box legend-v"></span><span id="tLegV">세로결/회전 (↕)</span></span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="btnGrainP" class="chip-btn" type="button" onclick="setLayoutMode('part')">입력한 결대로</button>
+          <button id="btnGrainH" class="chip-btn" type="button" onclick="setLayoutMode('horizontal')">전체 가로결</button>
+          <button id="btnGrainV" class="chip-btn" type="button" onclick="setLayoutMode('vertical')">전체 세로결</button>
+          <button id="btnGrainF" class="chip-btn" type="button" onclick="setLayoutMode('free')">결 무관(최적)</button>
+        </div>
+      </div>
+      <div id="warnArea"></div>
+      <div id="sheetsWrap" class="sheets-wrap"></div>
+    </section>
+  </div>
+</div>
+
+<div style="text-align:center; padding:18px 10px 8px; font-size:1.35rem; font-weight:800; color:#2563EB; letter-spacing:-0.02em; line-height:1.45;">
+  오늘도 즐거운 하루 되세요 화이팅!
+</div>
+
+<script>
+const I18N = {
+  ko: {
+    appTitle: '📐 판재 재단 장수 계산기',
+    sub: '원판 규격과 톱날(4mm) 반영 자동 배치',
+    maker: '만든날짜 2023.12.15 · 만든사람 이성현',
+    cfgTitle: '원판 · 톱날 설정',
+    boardW: '원판 가로 (mm)',
+    boardH: '원판 세로 (mm)',
+    kerf: '톱날 (mm)',
+    clearBtn: '전체 비우기',
+    addTitle: '부품 추가',
+    partName: '부품명 (선택)',
+    partPh: '예: 측판, 선반, 문짝',
+    thick: '두께',
+    pW: '가로 (mm · ↔ 결)',
+    pH: '세로 (mm · ↕)',
+    qty: '장수',
+    grain: '결 방향',
+    optH: '가로결 (↔ 가로 방향)',
+    optV: '세로결 (↕ 세로 방향)',
+    optF: '결 무관 (회전 가능)',
+    addBtn: '+ 추가',
+    listTitle: '입력된 부품',
+    sumTitle: '필요 원판 합계',
+    imgBtn: '📥 이미지 저장 · 공유(팩스)',
+    txtBtn: '📋 텍스트로 보기',
+    promptBtn: '💬 발주 요약 받기',
+    layoutTitle: '원판별 재단 배치도',
+    legH: '가로결 (↔)',
+    legV: '세로결/회전 (↕)',
+    modeP: '입력한 결대로',
+    modeH: '전체 가로결',
+    modeV: '전체 세로결',
+    modeF: '결 무관(최적)',
+    emptyList: '위에서 부품 치수와 수량을 입력해 추가해 보세요.',
+    emptyLayout: '부품을 추가하면 여기에 원판별 재단 그림이 나타납니다.',
+    totalBoards: '총 원판',
+    sheetUnit: '장',
+    boardSuffix: '원판',
+    usage: '사용률',
+    used: '사용',
+    waste: '자투리',
+    sheetNo: '번 원판',
+    edit: '수정',
+    save: '저장',
+    cancel: '취소',
+    gH: '가로결',
+    gV: '세로결',
+    gF: '결무관',
+    prevH: '무늬결이 가로(↔)로 흐릅니다',
+    prevV: '무늬결이 세로(↕)로 흐릅니다',
+    prevF: '회전해서 빈자리에 맞춰 배치',
+    defaultPart: '부품',
+    needParts: '먼저 부품을 입력해 주세요.',
+    copiedHint: '아래 글자를 길게 눌러 복사하세요!',
+    exportedHint: '이미지를 만들었어요! 저장하거나 카톡·팩스로 바로 공유하세요.',
+    oversize: '원판보다 큰 부품이 있습니다',
+    docTitle: '판재 재단 작업지시서'
+  },
+  en: {
+    appTitle: '📐 Panel Cutting Calculator',
+    sub: 'Auto sheet layout with board size & saw kerf (4mm)',
+    maker: 'Created 2023.12.15 · By 이성현',
+    cfgTitle: 'Board & Kerf Settings',
+    boardW: 'Board Width (mm)',
+    boardH: 'Board Height (mm)',
+    kerf: 'Saw Kerf (mm)',
+    clearBtn: 'Clear All',
+    addTitle: 'Add Part',
+    partName: 'Part Name (optional)',
+    partPh: 'e.g. Side, Shelf, Door',
+    thick: 'Thickness',
+    pW: 'Width (mm · ↔ Grain)',
+    pH: 'Height (mm · ↕)',
+    qty: 'Qty',
+    grain: 'Grain Direction',
+    optH: 'Horizontal (↔)',
+    optV: 'Vertical (↕)',
+    optF: 'Any (Rotatable)',
+    addBtn: '+ Add',
+    listTitle: 'Parts List',
+    sumTitle: 'Required Sheets',
+    imgBtn: '📥 Save · Share Image (Fax)',
+    txtBtn: '📋 View as Text',
+    promptBtn: '💬 Order Summary',
+    layoutTitle: 'Cutting Layout',
+    legH: 'Horizontal (↔)',
+    legV: 'Vertical / Rotated (↕)',
+    modeP: 'Per-Part Grain',
+    modeH: 'All Horizontal',
+    modeV: 'All Vertical',
+    modeF: 'Best Fit (Rotate)',
+    emptyList: 'Enter part dimensions and quantity above.',
+    emptyLayout: 'Cutting diagrams will appear here once parts are added.',
+    totalBoards: 'Total Sheets',
+    sheetUnit: 'pcs',
+    boardSuffix: 'Sheet',
+    usage: 'Yield',
+    used: 'Used',
+    waste: 'Waste',
+    sheetNo: ' Sheet',
+    edit: 'Edit',
+    save: 'Save',
+    cancel: 'Cancel',
+    gH: 'Horiz.',
+    gV: 'Vert.',
+    gF: 'Free',
+    prevH: 'Wood grain runs horizontally (↔)',
+    prevV: 'Wood grain runs vertically (↕)',
+    prevF: 'Rotatable for optimal fit',
+    defaultPart: 'Part',
+    needParts: 'Please add at least one part first.',
+    copiedHint: 'Press and hold the text below to copy.',
+    exportedHint: 'Image created! Save or share it via messenger or fax.',
+    oversize: 'Parts larger than board size',
+    docTitle: 'Panel Cutting Work Order'
+  },
+  ru: {
+    appTitle: '📐 Калькулятор раскроя плит',
+    sub: 'Автораскрой с учётом размера листа и пропила (4 мм)',
+    maker: 'Создано 2023.12.15 · Автор 이성현',
+    cfgTitle: 'Настройки листа и пилы',
+    boardW: 'Ширина листа (мм)',
+    boardH: 'Высота листа (мм)',
+    kerf: 'Пропил (мм)',
+    clearBtn: 'Очистить всё',
+    addTitle: 'Добавить деталь',
+    partName: 'Название (необяз.)',
+    partPh: 'Напр.: боковина, полка, дверь',
+    thick: 'Толщина',
+    pW: 'Ширина (мм · ↔ вол.)',
+    pH: 'Высота (мм · ↕)',
+    qty: 'Кол-во',
+    grain: 'Направление текстуры',
+    optH: 'По горизонтали (↔)',
+    optV: 'По вертикали (↕)',
+    optF: 'Не важно (можно крутить)',
+    addBtn: '+ Добавить',
+    listTitle: 'Список деталей',
+    sumTitle: 'Итого листов',
+    imgBtn: '📥 Сохранить · Отправить (факс)',
+    txtBtn: '📋 Текстом',
+    promptBtn: '💬 Сводка заказа',
+    layoutTitle: 'Карты раскроя',
+    legH: 'Горизонт. (↔)',
+    legV: 'Вертик. / Поворот (↕)',
+    modeP: 'Как указано',
+    modeH: 'Все горизонт.',
+    modeV: 'Все вертик.',
+    modeF: 'Оптимально',
+    emptyList: 'Введите размеры и количество деталей выше.',
+    emptyLayout: 'Здесь появятся схемы раскроя каждого листа.',
+    totalBoards: 'Всего листов',
+    sheetUnit: 'шт.',
+    boardSuffix: 'Лист',
+    usage: 'Выход',
+    used: 'Занято',
+    waste: 'Остаток',
+    sheetNo: ' Лист',
+    edit: 'Изм.',
+    save: 'Сохр.',
+    cancel: 'Отмена',
+    gH: 'Гориз.',
+    gV: 'Верт.',
+    gF: 'Своб.',
+    prevH: 'Текстура дерева идёт по горизонтали (↔)',
+    prevV: 'Текстура дерева идёт по вертикали (↕)',
+    prevF: 'Можно поворачивать на 90°',
+    defaultPart: 'Деталь',
+    needParts: 'Сначала добавьте хотя бы одну деталь.',
+    copiedHint: 'Нажмите и удерживайте текст ниже для копирования.',
+    exportedHint: 'Изображение готово! Сохраните или отправьте.',
+    oversize: 'Деталь больше размера листа',
+    docTitle: 'Карта раскроя плит'
+  },
+  zh: {
+    appTitle: '📐 板材裁剪张数计算器',
+    sub: '按原板规格与锯缝(4mm)自动排版',
+    maker: '制作日期 2023.12.15 · 制作人 이성현',
+    cfgTitle: '原板与锯缝设置',
+    boardW: '原板宽度 (mm)',
+    boardH: '原板高度 (mm)',
+    kerf: '锯缝 (mm)',
+    clearBtn: '全部清空',
+    addTitle: '添加板件',
+    partName: '名称 (可选)',
+    partPh: '例：侧板、层板、门板',
+    thick: '厚度',
+    pW: '宽 (mm · ↔ 纹理)',
+    pH: '高 (mm · ↕)',
+    qty: '数量',
+    grain: '木纹方向',
+    optH: '横纹 (↔ 水平)',
+    optV: '竖纹 (↕ 垂直)',
+    optF: '不限 (可旋转)',
+    addBtn: '+ 添加',
+    listTitle: '已输入板件',
+    sumTitle: '所需原板合计',
+    imgBtn: '📥 保存 · 分享图片(传真)',
+    txtBtn: '📋 查看文本',
+    promptBtn: '💬 订货汇总',
+    layoutTitle: '原板裁剪排版图',
+    legH: '横纹 (↔)',
+    legV: '竖纹/旋转 (↕)',
+    modeP: '按板件设置',
+    modeH: '全部横纹',
+    modeV: '全部竖纹',
+    modeF: '自动最优',
+    emptyList: '请在上方输入板件尺寸和数量。',
+    emptyLayout: '添加板件后将在此显示每张原板的裁剪图。',
+    totalBoards: '总原板',
+    sheetUnit: '张',
+    boardSuffix: '原板',
+    usage: '利用率',
+    used: '使用',
+    waste: '余料',
+    sheetNo: '号原板',
+    edit: '修改',
+    save: '保存',
+    cancel: '取消',
+    gH: '横纹',
+    gV: '竖纹',
+    gF: '不限',
+    prevH: '木纹沿水平方向(↔)排列',
+    prevV: '木纹沿垂直方向(↕)排列',
+    prevF: '可旋转以节省板材',
+    defaultPart: '板件',
+    needParts: '请先添加板件。',
+    copiedHint: '请长按下方文字进行复制！',
+    exportedHint: '图片已生成！可直接保存或分享。',
+    oversize: '以下板件超出原板尺寸',
+    docTitle: '板材裁剪工作单'
+  },
+  ja: {
+    appTitle: '📐 パネル裁断枚数計算機',
+    sub: '原板サイズ・刃厚(4mm)反映の自動配置',
+    maker: '作成日 2023.12.15 · 作成者 이성현',
+    cfgTitle: '原板・刃厚設定',
+    boardW: '原板幅 (mm)',
+    boardH: '原板高さ (mm)',
+    kerf: '刃厚 (mm)',
+    clearBtn: '全消去',
+    addTitle: '部材追加',
+    partName: '部材名 (任意)',
+    partPh: '例: 側板, 棚板, 扉',
+    thick: '厚み',
+    pW: '幅 (mm · ↔ 木目)',
+    pH: '高さ (mm · ↕)',
+    qty: '枚数',
+    grain: '木目方向',
+    optH: '横目 (↔)',
+    optV: '縦目 (↕)',
+    optF: '指定なし (回転可)',
+    addBtn: '+ 追加',
+    listTitle: '入力済み部材',
+    sumTitle: '必要原板合計',
+    imgBtn: '📥 画像保存・共有(FAX)',
+    txtBtn: '📋 テキスト表示',
+    promptBtn: '💬 発注まとめ',
+    layoutTitle: '原板別 裁断配置図',
+    legH: '横目 (↔)',
+    legV: '縦目/回転 (↕)',
+    modeP: '部材の設定通り',
+    modeH: 'すべて横目',
+    modeV: 'すべて縦目',
+    modeF: '最適配置',
+    emptyList: '上から部材の寸法と枚数を入力してください。',
+    emptyLayout: '部材を追加するとここに配置図が表示されます。',
+    totalBoards: '合計原板',
+    sheetUnit: '枚',
+    boardSuffix: '原板',
+    usage: '歩留まり',
+    used: '使用',
+    waste: '端材',
+    sheetNo: '番原板',
+    edit: '編集',
+    save: '保存',
+    cancel: '取消',
+    gH: '横目',
+    gV: '縦目',
+    gF: '自由',
+    prevH: '木目が横方向(↔)に流れます',
+    prevV: '木目が縦方向(↕)に流れます',
+    prevF: '回転して空きに配置します',
+    defaultPart: '部材',
+    needParts: '先に部材を追加してください。',
+    copiedHint: '下の文字を長押ししてコピーしてください。',
+    exportedHint: '画像を作成しました！保存や共有ができます。',
+    oversize: '原板より大きい部材があります',
+    docTitle: 'パネル裁断作業指示書'
+  },
+  uz: {
+    appTitle: '📐 Plita kesish kalkulyatori',
+    sub: 'List o‘lchami va arra qalinligi (4mm) bilan avtomatik joylash',
+    maker: 'Yaratilgan 2023.12.15 · Muallif 이성현',
+    cfgTitle: 'List va arra sozlamalari',
+    boardW: 'List eni (mm)',
+    boardH: 'List bo‘yi (mm)',
+    kerf: 'Arra qalinligi (mm)',
+    clearBtn: 'Hammasini tozalash',
+    addTitle: 'Detal qo‘shish',
+    partName: 'Detal nomi (ixtiyoriy)',
+    partPh: 'Masalan: yon panel, polka, eshik',
+    thick: 'Qalinlik',
+    pW: 'Eni (mm · ↔ tola)',
+    pH: 'Bo‘yi (mm · ↕)',
+    qty: 'Soni',
+    grain: 'Yog‘och tolasi',
+    optH: 'Gorizontal (↔)',
+    optV: 'Vertikal (↕)',
+    optF: 'Farqi yo‘q (burish mumkin)',
+    addBtn: '+ Qo‘shish',
+    listTitle: 'Kiritilgan detallar',
+    sumTitle: 'Kerakli listlar',
+    imgBtn: '📥 Rasm saqlash · Ulashish',
+    txtBtn: '📋 Matn ko‘rinishi',
+    promptBtn: '💬 Buyurtma xulosasi',
+    layoutTitle: 'Kesish chizmasi',
+    legH: 'Gorizontal (↔)',
+    legV: 'Vertikal / Burilgan (↕)',
+    modeP: 'Detal bo‘yicha',
+    modeH: 'Hammasi gorizontal',
+    modeV: 'Hammasi vertikal',
+    modeF: 'Optimal joylash',
+    emptyList: 'Yuqoridan detal o‘lchami va sonini kiriting.',
+    emptyLayout: 'Detal qo‘shsangiz kesish chizmasi shu yerda chiqadi.',
+    totalBoards: 'Jami list',
+    sheetUnit: 'ta',
+    boardSuffix: 'List',
+    usage: 'Foydalanish',
+    used: 'Band',
+    waste: 'Qoldiq',
+    sheetNo: '-list',
+    edit: 'Tahrir',
+    save: 'Saqlash',
+    cancel: 'Bekor',
+    gH: 'Goriz.',
+    gV: 'Vert.',
+    gF: 'Erkin',
+    prevH: 'Yog‘och tolasi gorizontal (↔) yo‘naladi',
+    prevV: 'Yog‘och tolasi vertikal (↕) yo‘naladi',
+    prevF: 'Joyga qarab 90° buriladi',
+    defaultPart: 'Detal',
+    needParts: 'Avval kamida bitta detal qo‘shing.',
+    copiedHint: 'Nusxalash uchun matnni bosib turing.',
+    exportedHint: 'Rasm tayyor! Saqlang yoki yuboring.',
+    oversize: 'Listdan katta detal bor',
+    docTitle: 'Plita kesish varaqasi'
+  },
+  ky: {
+    appTitle: '📐 Плита кесүү эсептегичи',
+    sub: 'Лист өлчөмү жана араа калыңдыгы (4мм) менен авто жайгаштыруу',
+    maker: 'Түзүлгөн 2023.12.15 · Автору 이성현',
+    cfgTitle: 'Лист жана араа жөндөөсү',
+    boardW: 'Лист туурасы (мм)',
+    boardH: 'Лист бийиктиги (мм)',
+    kerf: 'Араа (мм)',
+    clearBtn: 'Баарын тазалоо',
+    addTitle: 'Деталь кошуу',
+    partName: 'Аталышы (милдеттүү эмес)',
+    partPh: 'Мисалы: каптал, текче, эшик',
+    thick: 'Калыңдыгы',
+    pW: 'Туурасы (мм · ↔)',
+    pH: 'Бийиктиги (мм · ↕)',
+    qty: 'Саны',
+    grain: 'Текстура багыты',
+    optH: 'Туурасынан (↔)',
+    optV: 'Тигинен (↕)',
+    optF: 'Айырмасы жок (бурууга болот)',
+    addBtn: '+ Кошуу',
+    listTitle: 'Деталдар тизмеси',
+    sumTitle: 'Керектүү листтер',
+    imgBtn: '📥 Сүрөт сактоо · Бөлүшүү',
+    txtBtn: '📋 Текст түрүндө',
+    promptBtn: '💬 Заказ жыйынтыгы',
+    layoutTitle: 'Кесүү схемасы',
+    legH: 'Туурасынан (↔)',
+    legV: 'Тигинен / Бурулган (↕)',
+    modeP: 'Деталга жараша',
+    modeH: 'Баары туурасынан',
+    modeV: 'Баары тигинен',
+    modeF: 'Оптималдуу',
+    emptyList: 'Жогорудан өлчөмүн жана санын киргизиңиз.',
+    emptyLayout: 'Деталь кошкондо кесүү схемасы чыгат.',
+    totalBoards: 'Жалпы лист',
+    sheetUnit: 'даана',
+    boardSuffix: 'Лист',
+    usage: 'Пайдалануу',
+    used: 'Колдонулду',
+    waste: 'Калдык',
+    sheetNo: '-лист',
+    edit: 'Өзгөртүү',
+    save: 'Сактоо',
+    cancel: 'Жокко',
+    gH: 'Туура',
+    gV: 'Тик',
+    gF: 'Эркин',
+    prevH: 'Жыгач буласы туурасынан (↔) кетет',
+    prevV: 'Жыгач буласы тигинен (↕) кетет',
+    prevF: '90° буруп жайгаштырууга болот',
+    defaultPart: 'Деталь',
+    needParts: 'Адегенде деталь кошуңуз.',
+    copiedHint: 'Көчүрүү үчүн текстти басып туруңуз.',
+    exportedHint: 'Сүрөт даяр! Сактап же жөнөтүңүз.',
+    oversize: 'Листтен чоң деталь бар',
+    docTitle: 'Плита кесүү барагы'
+  },
+  vi: {
+    appTitle: '📐 Máy tính cắt ván',
+    sub: 'Tự động xếp phôi theo khổ ván & mạch cưa (4mm)',
+    maker: 'Ngày tạo 2023.12.15 · Tác giả 이성현',
+    cfgTitle: 'Cài đặt khổ ván & mạch cưa',
+    boardW: 'Chiều rộng (mm)',
+    boardH: 'Chiều cao (mm)',
+    kerf: 'Mạch cưa (mm)',
+    clearBtn: 'Xóa hết',
+    addTitle: 'Thêm chi tiết',
+    partName: 'Tên chi tiết (tùy chọn)',
+    partPh: 'VD: Hồi, Đợt, Cánh tủ',
+    thick: 'Độ dày',
+    pW: 'Rộng (mm · ↔ Vân)',
+    pH: 'Cao (mm · ↕)',
+    qty: 'Số lượng',
+    grain: 'Hướng vân gỗ',
+    optH: 'Vân ngang (↔)',
+    optV: 'Vân dọc (↕)',
+    optF: 'Tự do (Xoay được)',
+    addBtn: '+ Thêm',
+    listTitle: 'Danh sách chi tiết',
+    sumTitle: 'Tổng số tấm ván',
+    imgBtn: '📥 Lưu · Chia sẻ ảnh',
+    txtBtn: '📋 Xem dạng chữ',
+    promptBtn: '💬 Tóm tắt đặt hàng',
+    layoutTitle: 'Sơ đồ cắt ván',
+    legH: 'Vân ngang (↔)',
+    legV: 'Vân dọc / Xoay (↕)',
+    modeP: 'Theo từng tấm',
+    modeH: 'Tất cả ngang',
+    modeV: 'Tất cả dọc',
+    modeF: 'Tối ưu nhất',
+    emptyList: 'Nhập kích thước và số lượng ở trên.',
+    emptyLayout: 'Sơ đồ cắt sẽ hiện ở đây sau khi thêm chi tiết.',
+    totalBoards: 'Tổng ván',
+    sheetUnit: 'tấm',
+    boardSuffix: 'Ván',
+    usage: 'Hiệu suất',
+    used: 'Dùng',
+    waste: 'Dư',
+    sheetNo: ' Tấm',
+    edit: 'Sửa',
+    save: 'Lưu',
+    cancel: 'Hủy',
+    gH: 'Ngang',
+    gV: 'Dọc',
+    gF: 'Tự do',
+    prevH: 'Vân gỗ chạy theo chiều ngang (↔)',
+    prevV: 'Vân gỗ chạy theo chiều dọc (↕)',
+    prevF: 'Có thể xoay 90° để tối ưu',
+    defaultPart: 'Chi tiết',
+    needParts: 'Vui lòng thêm chi tiết trước.',
+    copiedHint: 'Nhấn giữ đoạn chữ bên dưới để sao chép.',
+    exportedHint: 'Đã tạo ảnh! Lưu hoặc chia sẻ ngay.',
+    oversize: 'Chi tiết lớn hơn khổ ván',
+    docTitle: 'Phiếu cắt ván'
+  },
+  th: {
+    appTitle: '📐 คำนวณแผ่นไม้ตัด',
+    sub: 'จัดวางอัตโนมัติตามขนาดแผ่นและใบเลื่อย (4mm)',
+    maker: 'สร้างเมื่อ 2023.12.15 · โดย 이성현',
+    cfgTitle: 'ตั้งค่าแผ่นไม้และใบเลื่อย',
+    boardW: 'กว้าง (mm)',
+    boardH: 'ยาว/สูง (mm)',
+    kerf: 'ใบเลื่อย (mm)',
+    clearBtn: 'ล้างทั้งหมด',
+    addTitle: 'เพิ่มชิ้นส่วน',
+    partName: 'ชื่อชิ้นส่วน (ไม่บังคับ)',
+    partPh: 'เช่น แผ่นข้าง, ชั้นวาง, บานประตู',
+    thick: 'ความหนา',
+    pW: 'กว้าง (mm · ↔ ลาย)',
+    pH: 'สูง (mm · ↕)',
+    qty: 'จำนวน',
+    grain: 'ทิศทางลายไม้',
+    optH: 'ลายแนวนอน (↔)',
+    optV: 'ลายแนวตั้ง (↕)',
+    optF: 'หมุนได้ (ไม่จำกัด)',
+    addBtn: '+ เพิ่ม',
+    listTitle: 'รายการชิ้นส่วน',
+    sumTitle: 'จำนวนแผ่นที่ใช้',
+    imgBtn: '📥 บันทึก · แชร์รูปภาพ',
+    txtBtn: '📋 ดูเป็นข้อความ',
+    promptBtn: '💬 สรุปรายการสั่ง',
+    layoutTitle: 'ผังการตัดแผ่นไม้',
+    legH: 'แนวนอน (↔)',
+    legV: 'แนวตั้ง/หมุน (↕)',
+    modeP: 'ตามชิ้นส่วน',
+    modeH: 'แนวนอนทั้งหมด',
+    modeV: 'แนวตั้งทั้งหมด',
+    modeF: 'จัดวางคุ้มสุด',
+    emptyList: 'กรอกขนาดและจำนวนชิ้นส่วนด้านบน',
+    emptyLayout: 'ผังการตัดจะแสดงที่นี่เมื่อเพิ่มชิ้นส่วนแล้ว',
+    totalBoards: 'รวมทั้งหมด',
+    sheetUnit: 'แผ่น',
+    boardSuffix: 'แผ่น',
+    usage: 'ใช้งาน',
+    used: 'ใช้',
+    waste: 'เศษ',
+    sheetNo: ' แผ่นที่',
+    edit: 'แก้ไข',
+    save: 'บันทึก',
+    cancel: 'ยกเลิก',
+    gH: 'นอน',
+    gV: 'ตั้ง',
+    gF: 'อิสระ',
+    prevH: 'ลายไม้เรียงตามแนวนอน (↔)',
+    prevV: 'ลายไม้เรียงตามแนวตั้ง (↕)',
+    prevF: 'หมุนได้ 90° เพื่อประหยัดแผ่น',
+    defaultPart: 'ชิ้นส่วน',
+    needParts: 'กรุณาเพิ่มชิ้นส่วนก่อน',
+    copiedHint: 'กดค้างที่ข้อความด้านล่างเพื่อคัดลอก',
+    exportedHint: 'สร้างรูปแล้ว! บันทึกหรือแชร์ได้เลย',
+    oversize: 'ชิ้นส่วนใหญ่กว่าขนาดแผ่นไม้',
+    docTitle: 'ใบสั่งตัดแผ่นไม้'
+  },
+  id: {
+    appTitle: '📐 Kalkulator Potong Papan',
+    sub: 'Tata letak otomatis sesuai ukuran papan & mata gergaji (4mm)',
+    maker: 'Dibuat 2023.12.15 · Oleh 이성현',
+    cfgTitle: 'Pengaturan Papan & Gergaji',
+    boardW: 'Lebar Papan (mm)',
+    boardH: 'Tinggi Papan (mm)',
+    kerf: 'Gergaji (mm)',
+    clearBtn: 'Hapus Semua',
+    addTitle: 'Tambah Bagian',
+    partName: 'Nama (opsional)',
+    partPh: 'Cth: Sisi, Rak, Pintu',
+    thick: 'Tebal',
+    pW: 'Lebar (mm · ↔)',
+    pH: 'Tinggi (mm · ↕)',
+    qty: 'Jumlah',
+    grain: 'Arah Serat Kayu',
+    optH: 'Horizontal (↔)',
+    optV: 'Vertikal (↕)',
+    optF: 'Bebas (Bisa diputar)',
+    addBtn: '+ Tambah',
+    listTitle: 'Daftar Bagian',
+    sumTitle: 'Total Papan Dibutuhkan',
+    imgBtn: '📥 Simpan · Bagikan Gambar',
+    txtBtn: '📋 Lihat Teks',
+    promptBtn: '💬 Ringkasan Pesanan',
+    layoutTitle: 'Pola Pemotongan',
+    legH: 'Horizontal (↔)',
+    legV: 'Vertikal / Putar (↕)',
+    modeP: 'Sesuai Bagian',
+    modeH: 'Semua Horizontal',
+    modeV: 'Semua Vertikal',
+    modeF: 'Paling Hemat',
+    emptyList: 'Masukkan ukuran dan jumlah bagian di atas.',
+    emptyLayout: 'Pola pemotongan akan muncul di sini.',
+    totalBoards: 'Total Papan',
+    sheetUnit: 'lbr',
+    boardSuffix: 'Papan',
+    usage: 'Terpakai',
+    used: 'Pakai',
+    waste: 'Sisa',
+    sheetNo: ' Papan',
+    edit: 'Ubah',
+    save: 'Simpan',
+    cancel: 'Batal',
+    gH: 'Horiz.',
+    gV: 'Vert.',
+    gF: 'Bebas',
+    prevH: 'Serat kayu berjalan horizontal (↔)',
+    prevV: 'Serat kayu berjalan vertikal (↕)',
+    prevF: 'Dapat diputar 90° agar muat optimal',
+    defaultPart: 'Bagian',
+    needParts: 'Tambahkan minimal satu bagian dulu.',
+    copiedHint: 'Tekan dan tahan teks di bawah untuk menyalin.',
+    exportedHint: 'Gambar siap! Simpan atau bagikan.',
+    oversize: 'Bagian lebih besar dari papan',
+    docTitle: 'Instruksi Potong Papan'
+  },
+  es: {
+    appTitle: '📐 Calculadora de Corte',
+    sub: 'Distribución automática con medida de tablero y sierra (4mm)',
+    maker: 'Creado 2023.12.15 · Por 이성현',
+    cfgTitle: 'Ajustes de Tablero y Sierra',
+    boardW: 'Ancho (mm)',
+    boardH: 'Alto (mm)',
+    kerf: 'Sierra (mm)',
+    clearBtn: 'Borrar todo',
+    addTitle: 'Añadir Pieza',
+    partName: 'Nombre (opcional)',
+    partPh: 'Ej: Lateral, Estante, Puerta',
+    thick: 'Grosor',
+    pW: 'Ancho (mm · ↔)',
+    pH: 'Alto (mm · ↕)',
+    qty: 'Cant.',
+    grain: 'Dirección de Veta',
+    optH: 'Horizontal (↔)',
+    optV: 'Vertical (↕)',
+    optF: 'Libre (Rotable)',
+    addBtn: '+ Añadir',
+    listTitle: 'Lista de Piezas',
+    sumTitle: 'Tableros Necesarios',
+    imgBtn: '📥 Guardar · Compartir Imagen',
+    txtBtn: '📋 Ver en Texto',
+    promptBtn: '💬 Resumen de Pedido',
+    layoutTitle: 'Plano de Corte',
+    legH: 'Horizontal (↔)',
+    legV: 'Vertical / Rotado (↕)',
+    modeP: 'Según pieza',
+    modeH: 'Todo Horizontal',
+    modeV: 'Todo Vertical',
+    modeF: 'Óptimo (Rotar)',
+    emptyList: 'Introduce medidas y cantidad arriba.',
+    emptyLayout: 'Los planos de corte aparecerán aquí.',
+    totalBoards: 'Total Tableros',
+    sheetUnit: 'uds',
+    boardSuffix: 'Tablero',
+    usage: 'Aprovech.',
+    used: 'Usado',
+    waste: 'Merma',
+    sheetNo: ' Tablero',
+    edit: 'Editar',
+    save: 'Guardar',
+    cancel: 'Cancelar',
+    gH: 'Horiz.',
+    gV: 'Vert.',
+    gF: 'Libre',
+    prevH: 'La veta va en horizontal (↔)',
+    prevV: 'La veta va en vertical (↕)',
+    prevF: 'Se puede rotar 90° para optimizar',
+    defaultPart: 'Pieza',
+    needParts: 'Añade primero al menos una pieza.',
+    copiedHint: 'Mantén pulsado el texto abajo para copiar.',
+    exportedHint: '¡Imagen creada! Guárdala o compártela.',
+    oversize: 'Pieza mayor que el tablero',
+    docTitle: 'Orden de Corte de Tableros'
+  },
+  fr: {
+    appTitle: '📐 Calculateur de Découpe',
+    sub: 'Calepinage automatique avec taille de panneau et lame (4mm)',
+    maker: 'Créé le 2023.12.15 · Par 이성현',
+    cfgTitle: 'Panneau & Trait de Scie',
+    boardW: 'Largeur (mm)',
+    boardH: 'Hauteur (mm)',
+    kerf: 'Lame (mm)',
+    clearBtn: 'Tout effacer',
+    addTitle: 'Ajouter une Pièce',
+    partName: 'Nom (optionnel)',
+    partPh: 'Ex: Côté, Étagère, Porte',
+    thick: 'Épaisseur',
+    pW: 'Largeur (mm · ↔)',
+    pH: 'Hauteur (mm · ↕)',
+    qty: 'Qté',
+    grain: 'Sens du Fil',
+    optH: 'Horizontal (↔)',
+    optV: 'Vertical (↕)',
+    optF: 'Libre (Pivotable)',
+    addBtn: '+ Ajouter',
+    listTitle: 'Liste des Pièces',
+    sumTitle: 'Panneaux Nécessaires',
+    imgBtn: '📥 Enregistrer · Partager',
+    txtBtn: '📋 Voir en Texte',
+    promptBtn: '💬 Résumé Commande',
+    layoutTitle: 'Plan de Découpe',
+    legH: 'Horizontal (↔)',
+    legV: 'Vertical / Pivoté (↕)',
+    modeP: 'Selon pièce',
+    modeH: 'Tout Horizontal',
+    modeV: 'Tout Vertical',
+    modeF: 'Optimal',
+    emptyList: 'Saisissez les dimensions et quantités ci-dessus.',
+    emptyLayout: 'Les plans de découpe apparaîtront ici.',
+    totalBoards: 'Total Panneaux',
+    sheetUnit: 'pcs',
+    boardSuffix: 'Panneau',
+    usage: 'Rendement',
+    used: 'Utilisé',
+    waste: 'Chute',
+    sheetNo: ' Panneau',
+    edit: 'Éditer',
+    save: 'Enreg.',
+    cancel: 'Annuler',
+    gH: 'Horiz.',
+    gV: 'Vert.',
+    gF: 'Libre',
+    prevH: 'Le fil du bois est horizontal (↔)',
+    prevV: 'Le fil du bois est vertical (↕)',
+    prevF: 'Pivotable à 90° pour optimiser',
+    defaultPart: 'Pièce',
+    needParts: 'Ajoutez d’abord une pièce.',
+    copiedHint: 'Maintenez appuyé le texte ci-dessous pour copier.',
+    exportedHint: 'Image prête ! Enregistrez ou partagez.',
+    oversize: 'Pièce plus grande que le panneau',
+    docTitle: 'Fiche de Découpe Panneaux'
+  },
+  de: {
+    appTitle: '📐 Plattenzuschnitt-Rechner',
+    sub: 'Automatischer Schnittplan inkl. Plattenmaß & Sägeblatt (4mm)',
+    maker: 'Erstellt 2023.12.15 · Von 이성현',
+    cfgTitle: 'Platten- & Säge-Einstellung',
+    boardW: 'Breite (mm)',
+    boardH: 'Höhe (mm)',
+    kerf: 'Schnitt (mm)',
+    clearBtn: 'Alles leeren',
+    addTitle: 'Teil hinzufügen',
+    partName: 'Name (optional)',
+    partPh: 'z.B. Seite, Boden, Tür',
+    thick: 'Stärke',
+    pW: 'Breite (mm · ↔)',
+    pH: 'Höhe (mm · ↕)',
+    qty: 'Anz.',
+    grain: 'Maserung',
+    optH: 'Waagerecht (↔)',
+    optV: 'Senkrecht (↕)',
+    optF: 'Egal (Drehbar)',
+    addBtn: '+ Neu',
+    listTitle: 'Teileliste',
+    sumTitle: 'Benötigte Platten',
+    imgBtn: '📥 Bild speichern · Teilen',
+    txtBtn: '📋 Als Text',
+    promptBtn: '💬 Bestellübersicht',
+    layoutTitle: 'Schnittplan',
+    legH: 'Waagerecht (↔)',
+    legV: 'Senkrecht / Gedreht (↕)',
+    modeP: 'Nach Teil',
+    modeH: 'Alle Waagerecht',
+    modeV: 'Alle Senkrecht',
+    modeF: 'Optimal',
+    emptyList: 'Geben Sie oben Maße und Stückzahl ein.',
+    emptyLayout: 'Schnittpläne erscheinen hier.',
+    totalBoards: 'Gesamt Platten',
+    sheetUnit: 'Stk',
+    boardSuffix: 'Platte',
+    usage: 'Ausnutzung',
+    used: 'Genutzt',
+    waste: 'Verschnitt',
+    sheetNo: '. Platte',
+    edit: 'Ändern',
+    save: 'Speichern',
+    cancel: 'Abbrechen',
+    gH: 'Waag.',
+    gV: 'Senkr.',
+    gF: 'Frei',
+    prevH: 'Holzmaserung verläuft waagerecht (↔)',
+    prevV: 'Holzmaserung verläuft senkrecht (↕)',
+    prevF: 'Um 90° drehbar für beste Ausnutzung',
+    defaultPart: 'Teil',
+    needParts: 'Bitte zuerst mindestens ein Teil hinzufügen.',
+    copiedHint: 'Text unten gedrückt halten zum Kopieren.',
+    exportedHint: 'Bild erstellt! Speichern oder teilen.',
+    oversize: 'Teil größer als Platte',
+    docTitle: 'Plattenzuschnitt-Auftrag'
+  },
+  ar: {
+    appTitle: '📐 حاسبة تقطيع الألواح',
+    sub: 'توزيع تلقائي مع مقاس اللوح وسمك المنشار (4 مم)',
+    maker: 'تاريخ الإنشاء 2023.12.15 · المطور 이성현',
+    cfgTitle: 'إعدادات اللوح والمنشار',
+    boardW: 'عرض اللوح (مم)',
+    boardH: 'ارتفاع اللوح (مم)',
+    kerf: 'المنشار (مم)',
+    clearBtn: 'مسح الكل',
+    addTitle: 'إضافة قطعة',
+    partName: 'اسم القطعة (اختياري)',
+    partPh: 'مثال: جانب، رف، باب',
+    thick: 'السماكة',
+    pW: 'العرض (مم · ↔)',
+    pH: 'الارتفاع (مم · ↕)',
+    qty: 'الكمية',
+    grain: 'اتجاه العروق',
+    optH: 'أفقي (↔)',
+    optV: 'عمودي (↕)',
+    optF: 'حر (قابل للتدوير)',
+    addBtn: '+ إضافة',
+    listTitle: 'قائمة القطع',
+    sumTitle: 'الألواح المطلوبة',
+    imgBtn: '📥 حفظ · مشاركة الصورة',
+    txtBtn: '📋 عرض كنص',
+    promptBtn: '💬 ملخص الطلب',
+    layoutTitle: 'مخطط التقطيع',
+    legH: 'أفقي (↔)',
+    legV: 'عمودي / مدوّر (↕)',
+    modeP: 'حسب القطعة',
+    modeH: 'الكل أفقي',
+    modeV: 'الكل عمودي',
+    modeF: 'الأمثل',
+    emptyList: 'أدخل المقاسات والكمية في الأعلى.',
+    emptyLayout: 'ستظهر مخططات التقطيع هنا.',
+    totalBoards: 'إجمالي الألواح',
+    sheetUnit: 'لوح',
+    boardSuffix: 'لوح',
+    usage: 'الاستهلاك',
+    used: 'مستخدم',
+    waste: 'هالك',
+    sheetNo: ' لوح',
+    edit: 'تعديل',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    gH: 'أفقي',
+    gV: 'عمودي',
+    gF: 'حر',
+    prevH: 'عروق الخشب أفقية (↔)',
+    prevV: 'عروق الخشب عمودية (↕)',
+    prevF: 'قابل للتدوير 90° لأفضل توزيع',
+    defaultPart: 'قطعة',
+    needParts: 'يرجى إضافة قطعة واحدة على الأقل أولاً.',
+    copiedHint: 'اضغط مطولاً على النص أدناه للنسخ.',
+    exportedHint: 'تم إنشاء الصورة! احفظها أو شاركها.',
+    oversize: 'قطعة أكبر من مقاس اللوح',
+    docTitle: 'أمر تقطيع الألواح'
+  },
+  pt: {
+    appTitle: '📐 Calculadora de Corte',
+    sub: 'Plano automático com medida da chapa e serra (4mm)',
+    maker: 'Criado em 2023.12.15 · Por 이성현',
+    cfgTitle: 'Chapa e Serra',
+    boardW: 'Largura (mm)',
+    boardH: 'Altura (mm)',
+    kerf: 'Serra (mm)',
+    clearBtn: 'Limpar tudo',
+    addTitle: 'Adicionar Peça',
+    partName: 'Nome (opcional)',
+    partPh: 'Ex: Lateral, Prateleira, Porta',
+    thick: 'Espessura',
+    pW: 'Largura (mm · ↔)',
+    pH: 'Altura (mm · ↕)',
+    qty: 'Qtd.',
+    grain: 'Sentido do Veio',
+    optH: 'Horizontal (↔)',
+    optV: 'Vertical (↕)',
+    optF: 'Livre (Girar)',
+    addBtn: '+ Adicionar',
+    listTitle: 'Lista de Peças',
+    sumTitle: 'Chapas Necessárias',
+    imgBtn: '📥 Salvar · Compartilhar',
+    txtBtn: '📋 Ver em Texto',
+    promptBtn: '💬 Resumo do Pedido',
+    layoutTitle: 'Plano de Corte',
+    legH: 'Horizontal (↔)',
+    legV: 'Vertical / Girado (↕)',
+    modeP: 'Por peça',
+    modeH: 'Tudo Horizontal',
+    modeV: 'Tudo Vertical',
+    modeF: 'Otimizado',
+    emptyList: 'Informe as medidas e quantidades acima.',
+    emptyLayout: 'Os planos de corte aparecerão aqui.',
+    totalBoards: 'Total Chapas',
+    sheetUnit: 'un',
+    boardSuffix: 'Chapa',
+    usage: 'Aproveit.',
+    used: 'Usado',
+    waste: 'Sobra',
+    sheetNo: 'ª Chapa',
+    edit: 'Editar',
+    save: 'Salvar',
+    cancel: 'Cancelar',
+    gH: 'Horiz.',
+    gV: 'Vert.',
+    gF: 'Livre',
+    prevH: 'Veio da madeira na horizontal (↔)',
+    prevV: 'Veio da madeira na vertical (↕)',
+    prevF: 'Pode girar 90° para otimizar',
+    defaultPart: 'Peça',
+    needParts: 'Adicione pelo menos uma peça primeiro.',
+    copiedHint: 'Pressione e segure o texto abaixo para copiar.',
+    exportedHint: 'Imagem pronta! Salve ou compartilhe.',
+    oversize: 'Peça maior que a chapa',
+    docTitle: 'Ordem de Corte de Chapas'
+  },
+  it: {
+    appTitle: '📐 Calcolatore Taglio Pannelli',
+    sub: 'Disposizione automatica con misura pannello e lama (4mm)',
+    maker: 'Creato il 2023.12.15 · Da 이성현',
+    cfgTitle: 'Impostazioni Pannello e Lama',
+    boardW: 'Larghezza (mm)',
+    boardH: 'Altezza (mm)',
+    kerf: 'Lama (mm)',
+    clearBtn: 'Cancella tutto',
+    addTitle: 'Aggiungi Pezzo',
+    partName: 'Nome (opzionale)',
+    partPh: 'Es: Fianco, Ripiano, Anta',
+    thick: 'Spessore',
+    pW: 'Larghezza (mm · ↔)',
+    pH: 'Altezza (mm · ↕)',
+    qty: 'Qtà',
+    grain: 'Verso Vena',
+    optH: 'Orizzontale (↔)',
+    optV: 'Verticale (↕)',
+    optF: 'Libero (Ruotabile)',
+    addBtn: '+ Aggiungi',
+    listTitle: 'Elenco Pezzi',
+    sumTitle: 'Pannelli Necessari',
+    imgBtn: '📥 Salva · Condividi Immagine',
+    txtBtn: '📋 Vedi come Testo',
+    promptBtn: '💬 Riepilogo Ordine',
+    layoutTitle: 'Schema di Taglio',
+    legH: 'Orizzontale (↔)',
+    legV: 'Verticale / Ruotato (↕)',
+    modeP: 'Per pezzo',
+    modeH: 'Tutto Orizzontale',
+    modeV: 'Tutto Verticale',
+    modeF: 'Ottimale',
+    emptyList: 'Inserisci misure e quantità qui sopra.',
+    emptyLayout: 'Gli schemi di taglio appariranno qui.',
+    totalBoards: 'Totale Pannelli',
+    sheetUnit: 'pz',
+    boardSuffix: 'Pannello',
+    usage: 'Resa',
+    used: 'Usato',
+    waste: 'Scarto',
+    sheetNo: '° Pannello',
+    edit: 'Modifica',
+    save: 'Salva',
+    cancel: 'Annulla',
+    gH: 'Orizz.',
+    gV: 'Vert.',
+    gF: 'Libero',
+    prevH: 'Vena del legno in orizzontale (↔)',
+    prevV: 'Vena del legno in verticale (↕)',
+    prevF: 'Ruotabile di 90° per ottimizzare',
+    defaultPart: 'Pezzo',
+    needParts: 'Aggiungi prima almeno un pezzo.',
+    copiedHint: 'Tieni premuto il testo qui sotto per copiare.',
+    exportedHint: 'Immagine pronta! Salva o condividi.',
+    oversize: 'Pezzo più grande del pannello',
+    docTitle: 'Scheda Taglio Pannelli'
+  },
+  tr: {
+    appTitle: '📐 Plaka Kesim Hesaplayıcı',
+    sub: 'Plaka ölçüsü ve testere payı (4mm) ile otomatik yerleşim',
+    maker: 'Oluşturuldu 2023.12.15 · Yapan 이성현',
+    cfgTitle: 'Plaka & Testere Ayarları',
+    boardW: 'Genişlik (mm)',
+    boardH: 'Yükseklik (mm)',
+    kerf: 'Testere (mm)',
+    clearBtn: 'Tümünü Sil',
+    addTitle: 'Parça Ekle',
+    partName: 'Parça Adı (isteğe bağlı)',
+    partPh: 'Örn: Yan, Raf, Kapak',
+    thick: 'Kalınlık',
+    pW: 'Genişlik (mm · ↔)',
+    pH: 'Yükseklik (mm · ↕)',
+    qty: 'Adet',
+    grain: 'Damar Yönü',
+    optH: 'Yatay (↔)',
+    optV: 'Dikey (↕)',
+    optF: 'Serbest (Döndürülebilir)',
+    addBtn: '+ Ekle',
+    listTitle: 'Parça Listesi',
+    sumTitle: 'Gerekli Plakalar',
+    imgBtn: '📥 Görsel Kaydet · Paylaş',
+    txtBtn: '📋 Metin Olarak Gör',
+    promptBtn: '💬 Sipariş Özeti',
+    layoutTitle: 'Kesim Şeması',
+    legH: 'Yatay (↔)',
+    legV: 'Dikey / Döndürülmüş (↕)',
+    modeP: 'Parçaya Göre',
+    modeH: 'Tümü Yatay',
+    modeV: 'Tümü Dikey',
+    modeF: 'En Uygun',
+    emptyList: 'Yukarıdan ölçü ve adet girin.',
+    emptyLayout: 'Parça eklendiğinde kesim şeması burada görünür.',
+    totalBoards: 'Toplam Plaka',
+    sheetUnit: 'adet',
+    boardSuffix: 'Plaka',
+    usage: 'Verim',
+    used: 'Kullanılan',
+    waste: 'Fire',
+    sheetNo: '. Plaka',
+    edit: 'Düzenle',
+    save: 'Kaydet',
+    cancel: 'İptal',
+    gH: 'Yatay',
+    gV: 'Dikey',
+    gF: 'Serbest',
+    prevH: 'Ahşap damarı yatay (↔) ilerler',
+    prevV: 'Ahşap damarı dikey (↕) ilerler',
+    prevF: 'En iyi yerleşim için 90° döner',
+    defaultPart: 'Parça',
+    needParts: 'Lütfen önce parça ekleyin.',
+    copiedHint: 'Kopyalamak için aşağıdaki metne basılı tutun.',
+    exportedHint: 'Görsel hazır! Kaydedin veya paylaşın.',
+    oversize: 'Plakadan büyük parça var',
+    docTitle: 'Plaka Kesim İş Emri'
+  },
+  hi: {
+    appTitle: '📐 पैनल कटिंग कैलकुलेटर',
+    sub: 'बोर्ड साइज और आरी (4mm) के अनुसार ऑटो लेआउट',
+    maker: 'निर्मित 2023.12.15 · द्वारा 이성현',
+    cfgTitle: 'बोर्ड और आरी सेटिंग्स',
+    boardW: 'चौड़ाई (mm)',
+    boardH: 'ऊँचाई (mm)',
+    kerf: 'आरी (mm)',
+    clearBtn: 'सब साफ करें',
+    addTitle: 'पार्ट जोड़ें',
+    partName: 'नाम (वैकल्पिक)',
+    partPh: 'जैसे: साइड, शेल्फ, दरवाजा',
+    thick: 'मोटाई',
+    pW: 'चौड़ाई (mm · ↔)',
+    pH: 'ऊँचाई (mm · ↕)',
+    qty: 'मात्रा',
+    grain: 'लकड़ी की दिशा',
+    optH: 'क्षैतिज (↔)',
+    optV: 'लंबवत (↕)',
+    optF: 'कोई भी (घुमा सकते हैं)',
+    addBtn: '+ जोड़ें',
+    listTitle: 'पार्ट्स सूची',
+    sumTitle: 'कुल आवश्यक बोर्ड',
+    imgBtn: '📥 इमेज सेव · शेयर करें',
+    txtBtn: '📋 टेक्स्ट में देखें',
+    promptBtn: '💬 ऑर्डर सारांश',
+    layoutTitle: 'कटिंग लेआउट',
+    legH: 'क्षैतिज (↔)',
+    legV: 'लंबवत / घुमाया (↕)',
+    modeP: 'पार्ट अनुसार',
+    modeH: 'सभी क्षैतिज',
+    modeV: 'सभी लंबवत',
+    modeF: 'सर्वोत्तम फिट',
+    emptyList: 'ऊपर साइज और मात्रा दर्ज करें।',
+    emptyLayout: 'पार्ट जोड़ने पर कटिंग चित्र यहाँ दिखेंगे।',
+    totalBoards: 'कुल बोर्ड',
+    sheetUnit: 'नग',
+    boardSuffix: 'बोर्ड',
+    usage: 'उपयोग',
+    used: 'उपयोग',
+    waste: 'बचाव',
+    sheetNo: ' बोर्ड',
+    edit: 'बदलें',
+    save: 'सेव',
+    cancel: 'रद्द',
+    gH: 'क्षैतिज',
+    gV: 'लंबवत',
+    gF: 'मुक्त',
+    prevH: 'लकड़ी का रेशा क्षैतिज (↔) है',
+    prevV: 'लकड़ी का रेशा लंबवत (↕) है',
+    prevF: 'बेहतर फिट के लिए 90° घूम सकता है',
+    defaultPart: 'पार्ट',
+    needParts: 'कृपया पहले कम से कम एक पार्ट जोड़ें।',
+    copiedHint: 'कॉपी करने के लिए नीचे टेक्स्ट को दबाए रखें।',
+    exportedHint: 'इमेज तैयार है! सेव या शेयर करें।',
+    oversize: 'पार्ट बोर्ड से बड़ा है',
+    docTitle: 'पैनल कटिंग कार्य आदेश'
+  },
+  kk: {
+    appTitle: '📐 Тақта кесу калькуляторы',
+    sub: 'Тақта өлшемі мен ара (4мм) есебімен авто орналастыру',
+    maker: 'Жасалған 2023.12.15 · Авторы 이성현',
+    cfgTitle: 'Тақта және ара баптаулары',
+    boardW: 'Ені (мм)',
+    boardH: 'Биіктігі (мм)',
+    kerf: 'Ара (мм)',
+    clearBtn: 'Бәрін өшіру',
+    addTitle: 'Бөлшек қосу',
+    partName: 'Атауы (міндетті емес)',
+    partPh: 'Мыс: бүйір, сөре, есік',
+    thick: 'Қалыңдығы',
+    pW: 'Ені (мм · ↔)',
+    pH: 'Биіктігі (мм · ↕)',
+    qty: 'Саны',
+    grain: 'Талшық бағыты',
+    optH: 'Көлденең (↔)',
+    optV: 'Тік (↕)',
+    optF: 'Еркін (Бұруға болады)',
+    addBtn: '+ Қосу',
+    listTitle: 'Бөлшектер тізімі',
+    sumTitle: 'Қажетті тақталар',
+    imgBtn: '📥 Сақтау · Бөлісу',
+    txtBtn: '📋 Мәтін түрінде',
+    promptBtn: '💬 Тапсырыс түйіні',
+    layoutTitle: 'Кесу сызбасы',
+    legH: 'Көлденең (↔)',
+    legV: 'Тік / Бұрылған (↕)',
+    modeP: 'Бөлшек бойынша',
+    modeH: 'Бәрі көлденең',
+    modeV: 'Бәрі тік',
+    modeF: 'Оңтайлы',
+    emptyList: 'Жоғарыдан өлшем мен санын енгізіңіз.',
+    emptyLayout: 'Бөлшек қосқанда кесу сызбасы шығады.',
+    totalBoards: 'Барлығы',
+    sheetUnit: 'дана',
+    boardSuffix: 'Тақта',
+    usage: 'Пайдалану',
+    used: 'Қолданылды',
+    waste: 'Қалдық',
+    sheetNo: '-тақта',
+    edit: 'Өзгерту',
+    save: 'Сақтау',
+    cancel: 'Болдырмау',
+    gH: 'Көлд.',
+    gV: 'Тік',
+    gF: 'Еркін',
+    prevH: 'Ағаш талшығы көлденең (↔)',
+    prevV: 'Ағаш талшығы тік (↕)',
+    prevF: 'Оңтайлы болу үшін 90° бұрылады',
+    defaultPart: 'Бөлшек',
+    needParts: 'Алдымен бөлшек қосыңыз.',
+    copiedHint: 'Көшіру үшін мәтінді басып тұрыңыз.',
+    exportedHint: 'Сурет дайын! Сақтаңыз немесе жіберіңіз.',
+    oversize: 'Тақтадан үлкен бөлшек бар',
+    docTitle: 'Тақта кесу тапсырмасы'
+  },
+  uk: {
+    appTitle: '📐 Калькулятор розкрою плит',
+    sub: 'Авторозкрій з урахуванням розміру листа та пропилу (4 мм)',
+    maker: 'Створено 2023.12.15 · Автор 이성현',
+    cfgTitle: 'Налаштування листа і пили',
+    boardW: 'Ширина (мм)',
+    boardH: 'Висота (мм)',
+    kerf: 'Пропил (мм)',
+    clearBtn: 'Очистити все',
+    addTitle: 'Додати деталь',
+    partName: 'Назва (необов’язк.)',
+    partPh: 'Напр.: боковина, полиця, дверцята',
+    thick: 'Товщина',
+    pW: 'Ширина (мм · ↔)',
+    pH: 'Висота (мм · ↕)',
+    qty: 'К-сть',
+    grain: 'Напрямок текстури',
+    optH: 'Горизонтально (↔)',
+    optV: 'Вертикально (↕)',
+    optF: 'Вільно (можна крутити)',
+    addBtn: '+ Додати',
+    listTitle: 'Список деталей',
+    sumTitle: 'Потрібно листів',
+    imgBtn: '📥 Зберегти · Поділитися',
+    txtBtn: '📋 Текстом',
+    promptBtn: '💬 Підсумок замовлення',
+    layoutTitle: 'Карти розкрою',
+    legH: 'Горизонт. (↔)',
+    legV: 'Вертик. / Поворот (↕)',
+    modeP: 'За деталлю',
+    modeH: 'Усі горизонт.',
+    modeV: 'Усі вертик.',
+    modeF: 'Оптимально',
+    emptyList: 'Введіть розміри та кількість деталей вище.',
+    emptyLayout: 'Схеми розкрою з’являться тут.',
+    totalBoards: 'Всього листів',
+    sheetUnit: 'шт.',
+    boardSuffix: 'Лист',
+    usage: 'Вихід',
+    used: 'Зайнято',
+    waste: 'Залишок',
+    sheetNo: ' Лист',
+    edit: 'Змін.',
+    save: 'Збер.',
+    cancel: 'Скас.',
+    gH: 'Гориз.',
+    gV: 'Верт.',
+    gF: 'Вільно',
+    prevH: 'Текстура дерева йде горизонтально (↔)',
+    prevV: 'Текстура дерева йде вертикально (↕)',
+    prevF: 'Можна повертати на 90°',
+    defaultPart: 'Деталь',
+    needParts: 'Спочатку додайте хоча б одну деталь.',
+    copiedHint: 'Натисніть і утримуйте текст нижче для копіювання.',
+    exportedHint: 'Зображення готове! Збережіть або надішліть.',
+    oversize: 'Деталь більша за лист',
+    docTitle: 'Карта розкрою плит'
+  },
+  tl: {
+    appTitle: '📐 Panel Cutting Calculator',
+    sub: 'Auto layout gamit ang sukat ng tabla at lagari (4mm)',
+    maker: 'Ginawa 2023.12.15 · Ni 이성현',
+    cfgTitle: 'Sukat ng Tabla at Lagari',
+    boardW: 'Lapad (mm)',
+    boardH: 'Taas (mm)',
+    kerf: 'Lagari (mm)',
+    clearBtn: 'Burahin lahat',
+    addTitle: 'Magdagdag ng Piraso',
+    partName: 'Pangalan (opsyonal)',
+    partPh: 'Hal: Gilid, Istante, Pinto',
+    thick: 'Kapal',
+    pW: 'Lapad (mm · ↔)',
+    pH: 'Taas (mm · ↕)',
+    qty: 'Bilang',
+    grain: 'Direksyon ng Hilatsa',
+    optH: 'Pahalang (↔)',
+    optV: 'Patayo (↕)',
+    optF: 'Kahit saan (Naiikot)',
+    addBtn: '+ Idagdag',
+    listTitle: 'Listahan ng Piraso',
+    sumTitle: 'Kailangang Tabla',
+    imgBtn: '📥 I-save · I-share',
+    txtBtn: '📋 Tingnan bilang Teksto',
+    promptBtn: '💬 Buod ng Order',
+    layoutTitle: 'Plano ng Pagputol',
+    legH: 'Pahalang (↔)',
+    legV: 'Patayo / Inikot (↕)',
+    modeP: 'Bawat piraso',
+    modeH: 'Lahat Pahalang',
+    modeV: 'Lahat Patayo',
+    modeF: 'Pinakamatipid',
+    emptyList: 'Ilagay ang sukat at dami sa itaas.',
+    emptyLayout: 'Lalabas dito ang plano ng pagputol.',
+    totalBoards: 'Kabuuang Tabla',
+    sheetUnit: 'piraso',
+    boardSuffix: 'Tabla',
+    usage: 'Nagamit',
+    used: 'Gamit',
+    waste: 'Tira',
+    sheetNo: ' Tabla',
+    edit: 'Baguhin',
+    save: 'I-save',
+    cancel: 'Kansela',
+    gH: 'Pahalang',
+    gV: 'Patayo',
+    gF: 'Malaya',
+    prevH: 'Pahalang (↔) ang hilatsa ng kahoy',
+    prevV: 'Patayo (↕) ang hilatsa ng kahoy',
+    prevF: 'Pwedeng ikutin nang 90° para kasya',
+    defaultPart: 'Piraso',
+    needParts: 'Magdagdag muna ng piraso.',
+    copiedHint: 'Pindutin nang matagal ang teksto sa ibaba para kopyahin.',
+    exportedHint: 'Handa na ang larawan! I-save o i-share.',
+    oversize: 'Mas malaki ang piraso sa tabla',
+    docTitle: 'Gabay sa Pagputol ng Tabla'
+  },
+  km: {
+    appTitle: '📐 ម៉ាស៊ីនគណនាកាត់បន្ទះឈើ',
+    sub: 'រៀបចំដោយស្វ័យប្រវត្តិតាមខ្នាតបន្ទះ និងរណារ (4mm)',
+    maker: 'បង្កើត 2023.12.15 · ដោយ 이성현',
+    cfgTitle: 'កំណត់បន្ទះឈើ និងរណារ',
+    boardW: 'ទទឹង (mm)',
+    boardH: 'បណ្តោយ (mm)',
+    kerf: 'រណារ (mm)',
+    clearBtn: 'លុបទាំងអស់',
+    addTitle: 'បន្ថែមបំណែក',
+    partName: 'ឈ្មោះ (ស្រេចចិត្ត)',
+    partPh: 'ឧ. ជញ្ជាំង ធ្នើរ ទ្វារ',
+    thick: 'កម្រាស់',
+    pW: 'ទទឹង (mm · ↔)',
+    pH: 'បណ្តោយ (mm · ↕)',
+    qty: 'ចំនួន',
+    grain: 'ទិសដៅសរសៃឈើ',
+    optH: 'ផ្តេក (↔)',
+    optV: 'បញ្ឈរ (↕)',
+    optF: 'សេរី (បង្វិលបាន)',
+    addBtn: '+ បន្ថែម',
+    listTitle: 'បញ្ជីបំណែក',
+    sumTitle: 'បន្ទះសរុបដែលត្រូវការ',
+    imgBtn: '📥 រក្សាទុក · ចែករំលែក',
+    txtBtn: '📋 មើលជាអក្សរ',
+    promptBtn: '💬 សង្ខេបការបញ្ជាទិញ',
+    layoutTitle: 'ប្លង់កាត់បន្ទះឈើ',
+    legH: 'ផ្តេក (↔)',
+    legV: 'បញ្ឈរ / បង្វិល (↕)',
+    modeP: 'តាមបំណែក',
+    modeH: 'ផ្តេកទាំងអស់',
+    modeV: 'បញ្ឈរទាំងអស់',
+    modeF: 'សន្សំបំផុត',
+    emptyList: 'បញ្ចូលខ្នាត និងចំនួនខាងលើ។',
+    emptyLayout: 'ប្លង់កាត់នឹងបង្ហាញនៅទីនេះ។',
+    totalBoards: 'សរុបបន្ទះ',
+    sheetUnit: 'សន្លឹក',
+    boardSuffix: 'បន្ទះ',
+    usage: 'ប្រើប្រាស់',
+    used: 'ប្រើ',
+    waste: 'សល់',
+    sheetNo: ' បន្ទះ',
+    edit: 'កែ',
+    save: 'រក្សា',
+    cancel: 'បោះបង់',
+    gH: 'ផ្តេក',
+    gV: 'បញ្ឈរ',
+    gF: 'សេរី',
+    prevH: 'សរសៃឈើរត់ផ្តេក (↔)',
+    prevV: 'សរសៃឈើរត់បញ្ឈរ (↕)',
+    prevF: 'អាចបង្វិល 90° បាន',
+    defaultPart: 'បំណែក',
+    needParts: 'សូមបន្ថែមបំណែកជាមុន។',
+    copiedHint: 'ចុចឱ្យជាប់លើអក្សរខាងក្រោមដើម្បីចម្លង។',
+    exportedHint: 'រូបភាពរួចរាល់! អាចរក្សាទុក ឬចែករំលែកបាន។',
+    oversize: 'បំណែកធំជាងបន្ទះឈើ',
+    docTitle: 'តារាងកាត់បន្ទះឈើ'
+  },
+  my: {
+    appTitle: '📐 သစ်ပြားဖြတ်တွက်စက်',
+    sub: 'သစ်ပြားအရွယ်နှင့် လွှသွား (4mm) အလိုအလျောက်စီစဉ်ပေးသည်',
+    maker: 'ဖန်တီး 2023.12.15 · 이성현',
+    cfgTitle: 'သစ်ပြားနှင့် လွှသွားဆက်တင်',
+    boardW: 'အကျယ် (mm)',
+    boardH: 'အမြင့် (mm)',
+    kerf: 'လွှသွား (mm)',
+    clearBtn: 'အားလုံးဖျက်',
+    addTitle: 'အစိတ်အပိုင်းထည့်ရန်',
+    partName: 'အမည် (ရွေးချယ်နိုင်)',
+    partPh: 'ဥပမာ- ဘေးပြား၊ စင်၊ တံခါး',
+    thick: 'အထူ',
+    pW: 'အကျယ် (mm · ↔)',
+    pH: 'အမြင့် (mm · ↕)',
+    qty: 'အရေအတွက်',
+    grain: 'သစ်သားကြော',
+    optH: 'အလျားလိုက် (↔)',
+    optV: 'ဒေါင်လိုက် (↕)',
+    optF: 'လွတ်လပ် (လှည့်နိုင်)',
+    addBtn: '+ ထည့်',
+    listTitle: 'ထည့်ထားသောစာရင်း',
+    sumTitle: 'လိုအပ်သောသစ်ပြား',
+    imgBtn: '📥 ပုံသိမ်း · မျှဝေ',
+    txtBtn: '📋 စာသားကြည့်',
+    promptBtn: '💬 မှာယူမှုအကျဉ်းချုပ်',
+    layoutTitle: 'ဖြတ်တောက်ပုံစံ',
+    legH: 'အလျားလိုက် (↔)',
+    legV: 'ဒေါင်လိုက် (↕)',
+    modeP: 'အစိတ်အပိုင်းအတိုင်း',
+    modeH: 'အားလုံးအလျားလိုက်',
+    modeV: 'အားလုံးဒေါင်လိုက်',
+    modeF: 'အကောင်းဆုံးစီ',
+    emptyList: 'အပေါ်တွင် အရွယ်နှင့်အရေအတွက်ထည့်ပါ။',
+    emptyLayout: 'ဖြတ်တောက်ပုံစံ ဤနေရာတွင်ပေါ်လာမည်။',
+    totalBoards: 'စုစုပေါင်း',
+    sheetUnit: 'ချပ်',
+    boardSuffix: 'ပြား',
+    usage: 'အသုံးပြုမှု',
+    used: 'သုံး',
+    waste: 'ကျန်',
+    sheetNo: ' ချပ်',
+    edit: 'ပြင်',
+    save: 'သိမ်း',
+    cancel: 'ပယ်ဖျက်',
+    gH: 'လျား',
+    gV: 'ဒေါင်',
+    gF: 'လွတ်',
+    prevH: 'သစ်သားကြော အလျားလိုက် (↔)',
+    prevV: 'သစ်သားကြော ဒေါင်လိုက် (↕)',
+    prevF: '90° လှည့်၍စီနိုင်သည်',
+    defaultPart: 'အပိုင်း',
+    needParts: 'အရင်ဆုံး အစိတ်အပိုင်းထည့်ပါ။',
+    copiedHint: 'ကူးယူရန် အောက်ပါစာသားကိုဖိထားပါ။',
+    exportedHint: 'ပုံရပါပြီ! သိမ်းဆည်း သို့မဟုတ် မျှဝေနိုင်ပါသည်။',
+    oversize: 'သစ်ပြားထက်ကြီးနေသည်',
+    docTitle: 'သစ်ပြားဖြတ်ညွှန်ကြားချက်'
+  },
+  ne: {
+    appTitle: '📐 प्यानल कटिङ क्याल्कुलेटर',
+    sub: 'बोर्ड साइज र आरा (4mm) अनुसार स्वचालित लेआउट',
+    maker: 'निर्मित 2023.12.15 · 이성현',
+    cfgTitle: 'बोर्ड र आरा सेटिङ',
+    boardW: 'चौडाइ (mm)',
+    boardH: 'उचाइ (mm)',
+    kerf: 'आरा (mm)',
+    clearBtn: 'सबै हटाउनुहोस्',
+    addTitle: 'भाग थप्नुहोस्',
+    partName: 'नाम (ऐच्छिक)',
+    partPh: 'जस्तै: साइड, शेल्फ, ढोका',
+    thick: 'मोटाइ',
+    pW: 'चौडाइ (mm · ↔)',
+    pH: 'उचाइ (mm · ↕)',
+    qty: 'संख्या',
+    grain: 'काठको दिशा',
+    optH: 'तेर्सो (↔)',
+    optV: 'ठाडो (↕)',
+    optF: 'जता पनि (घुमाउन मिल्ने)',
+    addBtn: '+ थप्नुहोस्',
+    listTitle: 'भागहरूको सूची',
+    sumTitle: 'चाहिने कुल बोर्ड',
+    imgBtn: '📥 फोटो सेभ · सेयर',
+    txtBtn: '📋 टेक्स्टमा हेर्नुहोस्',
+    promptBtn: '💬 अर्डर सारांश',
+    layoutTitle: 'कटिङ नक्सा',
+    legH: 'तेर्सो (↔)',
+    legV: 'ठाडो / घुमाएको (↕)',
+    modeP: 'भाग अनुसार',
+    modeH: 'सबै तेर्सो',
+    modeV: 'सबै ठाडो',
+    modeF: 'उत्कृष्ट फिट',
+    emptyList: 'माथि साइज र संख्या भर्नुहोस्।',
+    emptyLayout: 'भाग थपेपछि यहाँ कटिङ नक्सा देखिनेछ।',
+    totalBoards: 'कुल बोर्ड',
+    sheetUnit: 'थान',
+    boardSuffix: 'बोर्ड',
+    usage: 'प्रयोग',
+    used: 'प्रयोग',
+    waste: 'बाँकी',
+    sheetNo: ' बोर्ड',
+    edit: 'सम्पादन',
+    save: 'सेभ',
+    cancel: 'रद्द',
+    gH: 'तेर्सो',
+    gV: 'ठाडो',
+    gF: 'स्वतन्त्र',
+    prevH: 'काठको रेशा तेर्सो (↔) छ',
+    prevV: 'काठको रेशा ठाडो (↕) छ',
+    prevF: '90° घुमाएर मिलाउन सकिन्छ',
+    defaultPart: 'भाग',
+    needParts: 'पहिला कम्तीमा एक भाग थप्नुहोस्।',
+    copiedHint: 'कपी गर्न तलको टेक्स्टमा थिचिराख्नुहोस्।',
+    exportedHint: 'फोटो तयार भयो! सेभ वा सेयर गर्नुहोस्।',
+    oversize: 'बोर्डभन्दा ठूलो भाग छ',
+    docTitle: 'प्यानल कटिङ आदेश'
+  },
+  mn: {
+    appTitle: '📐 Хавтан зүсэлтийн тооцоолуур',
+    sub: 'Хавтангийн хэмжээ ба хөрөөний өргөн (4мм) тооцсон байрлал',
+    maker: 'Үүсгэсэн 2023.12.15 · 이성현',
+    cfgTitle: 'Хавтан ба хөрөөний тохиргоо',
+    boardW: 'Өргөн (мм)',
+    boardH: 'Өндөр (мм)',
+    kerf: 'Хөрөө (мм)',
+    clearBtn: 'Бүгдийг устгах',
+    addTitle: 'Хэсэг нэмэх',
+    partName: 'Нэр (заавал биш)',
+    partPh: 'Ж: хажуу, тавиур, хаалга',
+    thick: 'Зузаан',
+    pW: 'Өргөн (мм · ↔)',
+    pH: 'Өндөр (мм · ↕)',
+    qty: 'Тоо',
+    grain: 'Модны судал',
+    optH: 'Хэвтээ (↔)',
+    optV: 'Босоо (↕)',
+    optF: 'Чөлөөт (Эргүүлэх боломжтой)',
+    addBtn: '+ Нэмэх',
+    listTitle: 'Оруулсан хэсгүүд',
+    sumTitle: 'Шаардлагатай хавтан',
+    imgBtn: '📥 Зураг хадгалах · Хуваалцах',
+    txtBtn: '📋 Текстээр харах',
+    promptBtn: '💬 Захиалгын хураангуй',
+    layoutTitle: 'Зүсэлтийн зураг',
+    legH: 'Хэвтээ (↔)',
+    legV: 'Босоо / Эргүүлсэн (↕)',
+    modeP: 'Хэсгээр нь',
+    modeH: 'Бүгд хэвтээ',
+    modeV: 'Бүгд босоо',
+    modeF: 'Хамгийн хэмнэлттэй',
+    emptyList: 'Дээр хэмжээ болон тоог оруулна уу.',
+    emptyLayout: 'Хэсэг нэмэхэд зүсэлтийн зураг энд гарна.',
+    totalBoards: 'Нийт хавтан',
+    sheetUnit: 'ш',
+    boardSuffix: 'Хавтан',
+    usage: 'Ашиглалт',
+    used: 'Орсон',
+    waste: 'Үлдэгдэл',
+    sheetNo: '-р хавтан',
+    edit: 'Засах',
+    save: 'Хадгалах',
+    cancel: 'Болих',
+    gH: 'Хэвтээ',
+    gV: 'Босоо',
+    gF: 'Чөлөөт',
+    prevH: 'Модны судал хэвтээ (↔) чиглэлтэй',
+    prevV: 'Модны судал босоо (↕) чиглэлтэй',
+    prevF: '90° эргүүлж багтааж болно',
+    defaultPart: 'Хэсэг',
+    needParts: 'Эхлээд хэсэг нэмнэ үү.',
+    copiedHint: 'Хуулахын тулд доорх текст дээр удаан дарна уу.',
+    exportedHint: 'Зураг бэлэн боллоо! Хадгалж эсвэл хуваалцана уу.',
+    oversize: 'Хавтангаас том хэсэг байна',
+    docTitle: 'Хавтан зүсэлтийн хуудас'
+  },
+  bn: {
+    appTitle: '📐 প্যানেল কাটিং ক্যালকুলেটর',
+    sub: 'বোর্ডের মাপ ও করাত (4mm) সহ অটো লেআউট',
+    maker: 'তৈরি 2023.12.15 · 이성현',
+    cfgTitle: 'বোর্ড ও করাত সেটিংস',
+    boardW: 'প্রস্থ (mm)',
+    boardH: 'উচ্চতা (mm)',
+    kerf: 'করাত (mm)',
+    clearBtn: 'সব মুছুন',
+    addTitle: 'অংশ যোগ করুন',
+    partName: 'নাম (ঐচ্ছিক)',
+    partPh: 'যেমন: পাশ, তাক, দরজা',
+    thick: 'পুরুত্ব',
+    pW: 'প্রস্থ (mm · ↔)',
+    pH: 'উচ্চতা (mm · ↕)',
+    qty: 'সংখ্যা',
+    grain: 'কাঠের আঁশ',
+    optH: 'অনুভূমিক (↔)',
+    optV: 'উল্লম্ব (↕)',
+    optF: 'যেকোনো (ঘোরানো যাবে)',
+    addBtn: '+ যোগ করুন',
+    listTitle: 'অংশের তালিকা',
+    sumTitle: 'প্রয়োজনীয় বোর্ড',
+    imgBtn: '📥 ছবি সেভ · শেয়ার',
+    txtBtn: '📋 টেক্সট দেখুন',
+    promptBtn: '💬 অর্ডার সারসংক্ষেপ',
+    layoutTitle: 'কাটিং লেআউট',
+    legH: 'অনুভূমিক (↔)',
+    legV: 'উল্লম্ব / ঘোরানো (↕)',
+    modeP: 'অংশ অনুযায়ী',
+    modeH: 'সব অনুভূমিক',
+    modeV: 'সব উল্লম্ব',
+    modeF: 'সেরা ফিট',
+    emptyList: 'উপরে মাপ ও সংখ্যা লিখুন।',
+    emptyLayout: 'অংশ যোগ করলে এখানে কাটিং নকশা দেখাবে।',
+    totalBoards: 'মোট বোর্ড',
+    sheetUnit: 'টি',
+    boardSuffix: 'বোর্ড',
+    usage: 'ব্যবহার',
+    used: 'ব্যবহৃত',
+    waste: 'অবশিষ্ট',
+    sheetNo: ' নং বোর্ড',
+    edit: 'সম্পাদনা',
+    save: 'সেভ',
+    cancel: 'বাতিল',
+    gH: 'অনুভূমিক',
+    gV: 'উল্লম্ব',
+    gF: 'মুক্ত',
+    prevH: 'কাঠের আঁশ অনুভূমিক (↔)',
+    prevV: 'কাঠের আঁশ উল্লম্ব (↕)',
+    prevF: '৯০° ঘোরানো যাবে',
+    defaultPart: 'অংশ',
+    needParts: 'অনুগ্রহ করে আগে অংশ যোগ করুন।',
+    copiedHint: 'কপি করতে নিচের লেখায় চেপে ধরুন।',
+    exportedHint: 'ছবি তৈরি হয়েছে! সেভ বা শেয়ার করুন।',
+    oversize: 'বোর্ডের চেয়ে বড় অংশ আছে',
+    docTitle: 'প্যানেল কাটিং নির্দেশিকা'
+  },
+  nl: {
+    appTitle: '📐 Plaatzaag Calculator',
+    sub: 'Automatische indeling met plaatmaat & zaagsnede (4mm)',
+    maker: 'Gemaakt 2023.12.15 · Door 이성현',
+    cfgTitle: 'Plaat & Zaag Instellingen',
+    boardW: 'Breedte (mm)',
+    boardH: 'Hoogte (mm)',
+    kerf: 'Zaag (mm)',
+    clearBtn: 'Alles wissen',
+    addTitle: 'Onderdeel toevoegen',
+    partName: 'Naam (optioneel)',
+    partPh: 'Bijv: Zijwand, Plank, Deur',
+    thick: 'Dikte',
+    pW: 'Breedte (mm · ↔)',
+    pH: 'Hoogte (mm · ↕)',
+    qty: 'Aantal',
+    grain: 'Nerfrichting',
+    optH: 'Horizontaal (↔)',
+    optV: 'Verticaal (↕)',
+    optF: 'Vrij (Draaibaar)',
+    addBtn: '+ Toevoegen',
+    listTitle: 'Onderdelenlijst',
+    sumTitle: 'Benodigde Platen',
+    imgBtn: '📥 Afbeelding opslaan · Delen',
+    txtBtn: '📋 Als tekst',
+    promptBtn: '💬 Besteloverzicht',
+    layoutTitle: 'Zaagplan',
+    legH: 'Horizontaal (↔)',
+    legV: 'Verticaal / Gedraaid (↕)',
+    modeP: 'Per onderdeel',
+    modeH: 'Alles Horizontaal',
+    modeV: 'Alles Verticaal',
+    modeF: 'Optimaal',
+    emptyList: 'Vul hierboven maten en aantallen in.',
+    emptyLayout: 'Zaagplannen verschijnen hier.',
+    totalBoards: 'Totaal Platen',
+    sheetUnit: 'st',
+    boardSuffix: 'Plaat',
+    usage: 'Benutting',
+    used: 'Gebruikt',
+    waste: 'Rest',
+    sheetNo: 'e Plaat',
+    edit: 'Wijzig',
+    save: 'Opslaan',
+    cancel: 'Annuleer',
+    gH: 'Horiz.',
+    gV: 'Vert.',
+    gF: 'Vrij',
+    prevH: 'Houtnerf loopt horizontaal (↔)',
+    prevV: 'Houtnerf loopt verticaal (↕)',
+    prevF: '90° draaibaar voor beste benutting',
+    defaultPart: 'Deel',
+    needParts: 'Voeg eerst minstens één onderdeel toe.',
+    copiedHint: 'Houd de tekst hieronder ingedrukt om te kopiëren.',
+    exportedHint: 'Afbeelding klaar! Opslaan of delen.',
+    oversize: 'Onderdeel groter dan plaat',
+    docTitle: 'Plaatzaag Werkbon'
+  },
+  pl: {
+    appTitle: '📐 Kalkulator Rozkroju Płyt',
+    sub: 'Automatyczny rozkrój z wymiarem płyty i piłą (4mm)',
+    maker: 'Utworzono 2023.12.15 · Autor 이성현',
+    cfgTitle: 'Ustawienia Płyty i Piły',
+    boardW: 'Szerokość (mm)',
+    boardH: 'Wysokość (mm)',
+    kerf: 'Piła (mm)',
+    clearBtn: 'Wyczyść wszystko',
+    addTitle: 'Dodaj Formatkę',
+    partName: 'Nazwa (opcjonalnie)',
+    partPh: 'Np.: Bok, Półka, Front',
+    thick: 'Grubość',
+    pW: 'Szerokość (mm · ↔)',
+    pH: 'Wysokość (mm · ↕)',
+    qty: 'Ilość',
+    grain: 'Kierunek Słojów',
+    optH: 'Poziomo (↔)',
+    optV: 'Pionowo (↕)',
+    optF: 'Dowolny (Obrót)',
+    addBtn: '+ Dodaj',
+    listTitle: 'Lista Formatek',
+    sumTitle: 'Potrzebne Płyty',
+    imgBtn: '📥 Zapisz · Udostępnij',
+    txtBtn: '📋 Jako Tekst',
+    promptBtn: '💬 Podsumowanie',
+    layoutTitle: 'Plan Rozkroju',
+    legH: 'Poziomo (↔)',
+    legV: 'Pionowo / Obrót (↕)',
+    modeP: 'Wg formatki',
+    modeH: 'Wszystko Poziomo',
+    modeV: 'Wszystko Pionowo',
+    modeF: 'Optymalnie',
+    emptyList: 'Wpisz wymiary i ilość powyżej.',
+    emptyLayout: 'Plany rozkroju pojawią się tutaj.',
+    totalBoards: 'Razem Płyt',
+    sheetUnit: 'szt',
+    boardSuffix: 'Płyta',
+    usage: 'Wykorzyst.',
+    used: 'Użyto',
+    waste: 'Odpad',
+    sheetNo: '. Płyta',
+    edit: 'Edytuj',
+    save: 'Zapisz',
+    cancel: 'Anuluj',
+    gH: 'Poziom',
+    gV: 'Pion',
+    gF: 'Wolny',
+    prevH: 'Słoje drewna idą poziomo (↔)',
+    prevV: 'Słoje drewna idą pionowo (↕)',
+    prevF: 'Można obrócić o 90°',
+    defaultPart: 'Formatka',
+    needParts: 'Najpierw dodaj formatkę.',
+    copiedHint: 'Przytrzymaj tekst poniżej, aby skopiować.',
+    exportedHint: 'Obraz gotowy! Zapisz lub udostępnij.',
+    oversize: 'Formatka większa niż płyta',
+    docTitle: 'Zlecenie Rozkroju Płyt'
+  },
+  sw: {
+    appTitle: '📐 Kikokotoo cha Kukata Mbao',
+    sub: 'Mpangilio otomatiki kwa ukubwa wa ubao na msumeno (4mm)',
+    maker: 'Imetengenezwa 2023.12.15 · Na 이성현',
+    cfgTitle: 'Mipangilio ya Ubao na Msumeno',
+    boardW: 'Upana (mm)',
+    boardH: 'Urefu (mm)',
+    kerf: 'Msumeno (mm)',
+    clearBtn: 'Futa yote',
+    addTitle: 'Ongeza Kipande',
+    partName: 'Jina (si lazima)',
+    partPh: 'Mf: Ubavu, Rafu, Mlango',
+    thick: 'Unene',
+    pW: 'Upana (mm · ↔)',
+    pH: 'Urefu (mm · ↕)',
+    qty: 'Idadi',
+    grain: 'Mwelekeo wa Nyuzi',
+    optH: 'Mlalo (↔)',
+    optV: 'Wima (↕)',
+    optF: 'Wowote (Inazunguka)',
+    addBtn: '+ Ongeza',
+    listTitle: 'Orodha ya Vipande',
+    sumTitle: 'Mbao Zinazohitajika',
+    imgBtn: '📥 Hifadhi · Shiriki Picha',
+    txtBtn: '📋 Tazama kama Maandishi',
+    promptBtn: '💬 Muhtasari wa Oda',
+    layoutTitle: 'Mchoro wa Kukata',
+    legH: 'Mlalo (↔)',
+    legV: 'Wima / Imezungushwa (↕)',
+    modeP: 'Kwa kipande',
+    modeH: 'Zote Mlalo',
+    modeV: 'Zote Wima',
+    modeF: 'Bora Zaidi',
+    emptyList: 'Ingiza vipimo na idadi hapo juu.',
+    emptyLayout: 'Michoro ya kukata itaonekana hapa.',
+    totalBoards: 'Jumla ya Mbao',
+    sheetUnit: 'pcs',
+    boardSuffix: 'Ubao',
+    usage: 'Matumizi',
+    used: 'Imetumika',
+    waste: 'Baki',
+    sheetNo: ' Ubao',
+    edit: 'Hariri',
+    save: 'Hifadhi',
+    cancel: 'Ghairi',
+    gH: 'Mlalo',
+    gV: 'Wima',
+    gF: 'Huru',
+    prevH: 'Nyuzi za mbao zinaenda mlalo (↔)',
+    prevV: 'Nyuzi za mbao zinaenda wima (↕)',
+    prevF: 'Inaweza kuzungushwa 90° kutoshea',
+    defaultPart: 'Kipande',
+    needParts: 'Tafadhali ongeza kipande kwanza.',
+    copiedHint: 'Bonyeza na ushikilie maandishi chini kunakili.',
+    exportedHint: 'Picha tayari! Hifadhi au shiriki.',
+    oversize: 'Kipande kikubwa kuliko ubao',
+    docTitle: 'Mpango wa Kukata Mbao'
+  },
+  am: {
+    appTitle: '📐 የጣውላ መቁረጫ ካልኩሌተር',
+    sub: 'በጣውላ መጠን እና መጋዝ (4mm) አውቶማቲክ አቀማመጥ',
+    maker: 'የተሰራ 2023.12.15 · በ 이성현',
+    cfgTitle: 'የጣውላ እና መጋዝ ቅንብር',
+    boardW: 'ስፋት (mm)',
+    boardH: 'ቁመት (mm)',
+    kerf: 'መጋዝ (mm)',
+    clearBtn: 'ሁሉንም አጽዳ',
+    addTitle: 'ቁራጭ ጨምር',
+    partName: 'ስም (አማራጭ)',
+    partPh: 'ምሳሌ: ጎን፣ መደርደሪያ፣ በር',
+    thick: 'ውፍረት',
+    pW: 'ስፋት (mm · ↔)',
+    pH: 'ቁመት (mm · ↕)',
+    qty: 'ብዛት',
+    grain: 'የእንጨት መስመር',
+    optH: 'አግድም (↔)',
+    optV: 'ቁም (↕)',
+    optF: 'ነጻ (ማዞር ይቻላል)',
+    addBtn: '+ ጨምር',
+    listTitle: 'የቁራጮች ዝርዝር',
+    sumTitle: 'የሚያስፈልጉ ጣውላዎች',
+    imgBtn: '📥 ምስል አስቀምጥ · አጋራ',
+    txtBtn: '📋 በጽሑፍ እይ',
+    promptBtn: '💬 የትዕዛዝ ማጠቃለያ',
+    layoutTitle: 'የመቁረጫ ንድፍ',
+    legH: 'አግድም (↔)',
+    legV: 'ቁም / የዞረ (↕)',
+    modeP: 'በቁራጩ',
+    modeH: 'ሁሉም አግድም',
+    modeV: 'ሁሉም ቁም',
+    modeF: 'ምርጥ አቀማመጥ',
+    emptyList: 'መጠን እና ብዛት ከላይ ያስገቡ።',
+    emptyLayout: 'ቁራጭ ሲጨምሩ የመቁረጫ ንድፍ እዚህ ይታያል።',
+    totalBoards: 'ጠቅላላ ጣውላ',
+    sheetUnit: 'ፍሬ',
+    boardSuffix: 'ጣውላ',
+    usage: 'አጠቃቀም',
+    used: 'ጥቅም',
+    waste: 'ቀሪ',
+    sheetNo: 'ኛ ጣውላ',
+    edit: 'አስተካክል',
+    save: 'አስቀምጥ',
+    cancel: 'ሰርዝ',
+    gH: 'አግድም',
+    gV: 'ቁም',
+    gF: 'ነጻ',
+    prevH: 'የእንጨት መስመር አግድም (↔) ነው',
+    prevV: 'የእንጨት መስመር ቁም (↕) ነው',
+    prevF: '90° ማዞር ይቻላል',
+    defaultPart: 'ቁራጭ',
+    needParts: 'እባክዎ መጀመሪያ ቁራጭ ይጨምሩ።',
+    copiedHint: 'ለመቅዳት ከታች ያለውን ጽሑፍ ይጫኑ።',
+    exportedHint: 'ምስሉ ተዘጋጅቷል! ያስቀምጡ ወይም ያጋሩ።',
+    oversize: 'ከጣውላው የሚበልጥ ቁራጭ አለ',
+    docTitle: 'የጣውላ መቁረጫ ትዕዛዝ'
+  },
+  ha: {
+    appTitle: '📐 Lissafin Yanke Katako',
+    sub: 'Tsari na atomatik da girman allo da zarto (4mm)',
+    maker: 'An ƙirƙira 2023.12.15 · Daga 이성현',
+    cfgTitle: 'Saitin Allo da Zarto',
+    boardW: 'Faɗi (mm)',
+    boardH: 'Tsawo (mm)',
+    kerf: 'Zarto (mm)',
+    clearBtn: 'Share duka',
+    addTitle: 'Ƙara Sashe',
+    partName: 'Suna (na zaɓi)',
+    partPh: 'Misali: Geji, Shiryawa, Ƙofa',
+    thick: 'Kauri',
+    pW: 'Faɗi (mm · ↔)',
+    pH: 'Tsawo (mm · ↕)',
+    qty: 'Adadi',
+    grain: 'Hanyar Layin Itace',
+    optH: 'A kwance (↔)',
+    optV: 'A tsaye (↕)',
+    optF: 'Kowanne (Ana juyawa)',
+    addBtn: '+ Ƙara',
+    listTitle: 'Jerin Sassan',
+    sumTitle: 'Allunan da ake buƙata',
+    imgBtn: '📥 Ajiye · Raba Hoto',
+    txtBtn: '📋 Duba a Rubutu',
+    promptBtn: '💬 Taƙaitaccen Oda',
+    layoutTitle: 'Zanen Yanke',
+    legH: 'A kwance (↔)',
+    legV: 'A tsaye / Juye (↕)',
+    modeP: 'Kamar yadda aka sa',
+    modeH: 'Duka a kwance',
+    modeV: 'Duka a tsaye',
+    modeF: 'Mafi dacewa',
+    emptyList: 'Shigar da girma da adadi a sama.',
+    emptyLayout: 'Zanen yanke zai bayyana a nan.',
+    totalBoards: 'Jimlar Allo',
+    sheetUnit: 'guda',
+    boardSuffix: 'Allo',
+    usage: 'Amfani',
+    used: 'An yi amfani',
+    waste: 'Saura',
+    sheetNo: ' Allo',
+    edit: 'Gyara',
+    save: 'Ajiye',
+    cancel: 'Soke',
+    gH: 'Kwance',
+    gV: 'Tsaye',
+    gF: 'Yanci',
+    prevH: 'Layin itace yana tafiya a kwance (↔)',
+    prevV: 'Layin itace yana tafiya a tsaye (↕)',
+    prevF: 'Ana iya juyawa 90° don dacewa',
+    defaultPart: 'Sashe',
+    needParts: 'Da fari ƙara sashe tukuna.',
+    copiedHint: 'Danna rubutun ƙasa ka riƙe don kwafa.',
+    exportedHint: 'Hoto ya shirya! Ajiye ko raba.',
+    oversize: 'Sashe ya fi girman allo',
+    docTitle: 'Umarnin Yanke Katako'
+  },
+  ur: {
+    appTitle: '📐 پینل کٹنگ کیلکولیٹر',
+    sub: 'بورڈ سائز اور آری (4mm) کے مطابق خودکار ترتیب',
+    maker: 'تیار کردہ 2023.12.15 · از 이성현',
+    cfgTitle: 'بورڈ اور آری کی ترتیبات',
+    boardW: 'چوڑائی (mm)',
+    boardH: 'اونچائی (mm)',
+    kerf: 'آری (mm)',
+    clearBtn: 'سب صاف کریں',
+    addTitle: 'حصہ شامل کریں',
+    partName: 'نام (اختیاری)',
+    partPh: 'مثلاً: سائیڈ، شیلف، دروازہ',
+    thick: 'موٹائی',
+    pW: 'چوڑائی (mm · ↔)',
+    pH: 'اونچائی (mm · ↕)',
+    qty: 'تعداد',
+    grain: 'لکڑی کی لکیر',
+    optH: 'افقی (↔)',
+    optV: 'عمودی (↕)',
+    optF: 'آزاد (گھما سکتے ہیں)',
+    addBtn: '+ شامل کریں',
+    listTitle: 'حصوں کی فہرست',
+    sumTitle: 'درکار کل بورڈز',
+    imgBtn: '📥 تصویر محفوظ · شیئر کریں',
+    txtBtn: '📋 متن میں دیکھیں',
+    promptBtn: '💬 آرڈر کا خلاصہ',
+    layoutTitle: 'کٹنگ کا نقشہ',
+    legH: 'افقی (↔)',
+    legV: 'عمودی / گھوما ہوا (↕)',
+    modeP: 'حصے کے مطابق',
+    modeH: 'سب افقی',
+    modeV: 'سب عمودی',
+    modeF: 'بہترین ترتیب',
+    emptyList: 'اوپر سائز اور تعداد درج کریں۔',
+    emptyLayout: 'حصے شامل کرنے پر یہاں نقشہ نظر آئے گا۔',
+    totalBoards: 'کل بورڈز',
+    sheetUnit: 'عدد',
+    boardSuffix: 'بورڈ',
+    usage: 'استعمال',
+    used: 'استعمال',
+    waste: 'بچت',
+    sheetNo: ' بورڈ',
+    edit: 'ترمیم',
+    save: 'محفوظ',
+    cancel: 'منسوخ',
+    gH: 'افقی',
+    gV: 'عمودی',
+    gF: 'آزاد',
+    prevH: 'لکڑی کی لکیر افقی (↔) ہے',
+    prevV: 'لکڑی کی لکیر عمودی (↕) ہے',
+    prevF: 'بہتر ترتیب کے لیے 90° گھمایا جا سکتا ہے',
+    defaultPart: 'حصہ',
+    needParts: 'پہلے کم از کم ایک حصہ شامل کریں۔',
+    copiedHint: 'کاپی کرنے کے لیے نیچے متن کو دبا کر رکھیں۔',
+    exportedHint: 'تصویر تیار ہے! محفوظ یا شیئر کریں۔',
+    oversize: 'حصہ بورڈ سے بڑا ہے',
+    docTitle: 'پینل کٹنگ آرڈر'
+  },
+  si: {
+    appTitle: '📐 පැනල් කැපුම් ගණකය',
+    sub: 'ලෑලි ප්‍රමාණය සහ කියත (4mm) අනුව ස්වයංක්‍රීය සැකසුම',
+    maker: 'නිර්මාණය 2023.12.15 · 이성현',
+    cfgTitle: 'ලෑලි සහ කියත් සැකසුම්',
+    boardW: 'පළල (mm)',
+    boardH: 'උස (mm)',
+    kerf: 'කියත (mm)',
+    clearBtn: 'සියල්ල මකන්න',
+    addTitle: 'කොටසක් එක් කරන්න',
+    partName: 'නම (විකල්ප)',
+    partPh: 'උදා: පැත්ත, රාක්කය, දොර',
+    thick: 'ඝණකම',
+    pW: 'පළල (mm · ↔)',
+    pH: 'උස (mm · ↕)',
+    qty: 'ගණන',
+    grain: 'ලී රේඛා දිශාව',
+    optH: 'තිරස් (↔)',
+    optV: 'සිරස් (↕)',
+    optF: 'ඕනෑම (හැරවිය හැක)',
+    addBtn: '+ එක් කරන්න',
+    listTitle: 'කොටස් ලැයිස්තුව',
+    sumTitle: 'අවශ්‍ය මුළු ලෑලි',
+    imgBtn: '📥 රූපය සුරකින්න · බෙදාගන්න',
+    txtBtn: '📋 පෙළ ලෙස බලන්න',
+    promptBtn: '💬 ඇණවුම් සාරාංශය',
+    layoutTitle: 'කැපුම් සැලැස්ම',
+    legH: 'තිරස් (↔)',
+    legV: 'සිරස් / හැරවූ (↕)',
+    modeP: 'කොටස අනුව',
+    modeH: 'සියල්ල තිරස්',
+    modeV: 'සියල්ල සිරස්',
+    modeF: 'හොඳම සැකසුම',
+    emptyList: 'ඉහතින් ප්‍රමාණය සහ ගණන ඇතුළත් කරන්න.',
+    emptyLayout: 'කොටස් එක් කළ පසු සැලැස්ම මෙහි පෙනේ.',
+    totalBoards: 'මුළු ලෑලි',
+    sheetUnit: 'ක්',
+    boardSuffix: 'ලෑල්ල',
+    usage: 'භාවිතය',
+    used: 'භාවිත',
+    waste: 'ඉතිරි',
+    sheetNo: ' වන ලෑල්ල',
+    edit: 'වෙනස්',
+    save: 'සුරකින්න',
+    cancel: 'අවලංගු',
+    gH: 'තිරස්',
+    gV: 'සිරස්',
+    gF: 'නිදහස්',
+    prevH: 'ලී රේඛා තිරස්ව (↔) ගමන් කරයි',
+    prevV: 'ලී රේඛා සිරස්ව (↕) ගමන් කරයි',
+    prevF: '90° හරවා ඉඩ ඉතිරි කළ හැක',
+    defaultPart: 'කොටස',
+    needParts: 'පළමුව කොටසක් එක් කරන්න.',
+    copiedHint: 'පිටපත් කිරීමට පහත පෙළ ඔබාගෙන සිටින්න.',
+    exportedHint: 'රූපය සූදානම්! සුරකින්න හෝ බෙදාගන්න.',
+    oversize: 'ලෑල්ලට වඩා විශාල කොටසක් ඇත',
+    docTitle: 'ලෑලි කැපුම් උපදෙස්'
+  },
+  lo: {
+    appTitle: '📐 ເຄື່ອງຄິດໄລ່ຕັດໄມ້ອັດ',
+    sub: 'ຈັດວາງອັດຕະໂນມັດຕາມຂະໜາດແຜ່ນ ແລະ ໃບເລື່ອຍ (4mm)',
+    maker: 'ສ້າງ 2023.12.15 · ໂດຍ 이성현',
+    cfgTitle: 'ຕັ້ງຄ່າແຜ່ນໄມ້ ແລະ ໃບເລື່ອຍ',
+    boardW: 'ກວ້າງ (mm)',
+    boardH: 'ສູງ (mm)',
+    kerf: 'ໃບເລື່ອຍ (mm)',
+    clearBtn: 'ລ້າງທັງໝົດ',
+    addTitle: 'ເພີ່ມຊິ້ນສ່ວນ',
+    partName: 'ຊື່ (ບໍ່ບັງຄັບ)',
+    partPh: 'ຕົວຢ່າງ: ຂ້າງ, ຊັ້ນ, ປະຕູ',
+    thick: 'ຄວາມໜາ',
+    pW: 'ກວ້າງ (mm · ↔)',
+    pH: 'ສູງ (mm · ↕)',
+    qty: 'ຈຳນວນ',
+    grain: 'ທິດທາງລາຍໄມ້',
+    optH: 'ລວງນອນ (↔)',
+    optV: 'ລວງຕັ້ງ (↕)',
+    optF: 'ອິດສະຫຼະ (ໝຸນໄດ້)',
+    addBtn: '+ ເພີ່ມ',
+    listTitle: 'ລາຍການຊິ້ນສ່ວນ',
+    sumTitle: 'ແຜ່ນໄມ້ທີ່ຕ້ອງການ',
+    imgBtn: '📥 ບັນທຶກ · ແຊຣ໌ຮູບ',
+    txtBtn: '📋 ເບິ່ງເປັນຂໍ້ຄວາມ',
+    promptBtn: '💬 ສະຫຼຸບການສັ່ງຊື້',
+    layoutTitle: 'ແຜນຜັງການຕັດ',
+    legH: 'ລວງນອນ (↔)',
+    legV: 'ລວງຕັ້ງ / ໝຸນ (↕)',
+    modeP: 'ຕາມຊິ້ນສ່ວນ',
+    modeH: 'ນອນທັງໝົດ',
+    modeV: 'ຕັ້ງທັງໝົດ',
+    modeF: 'ປະຢັດສຸດ',
+    emptyList: 'ປ້ອນຂະໜາດ ແລະ ຈຳນວນຂ້າງເທິງ.',
+    emptyLayout: 'ແຜນຜັງການຕັດຈະສະແດງຢູ່ນີ້.',
+    totalBoards: 'ລວມທັງໝົດ',
+    sheetUnit: 'ແຜ່ນ',
+    boardSuffix: 'ແຜ່ນ',
+    usage: 'ການນຳໃຊ້',
+    used: 'ໃຊ້',
+    waste: 'ເສດ',
+    sheetNo: ' ແຜ່ນ',
+    edit: 'ແກ້ໄຂ',
+    save: 'ບັນທຶກ',
+    cancel: 'ຍົກເລີກ',
+    gH: 'ນອນ',
+    gV: 'ຕັ້ງ',
+    gF: 'ອິດສະຫຼະ',
+    prevH: 'ລາຍໄມ້ໄປຕາມລວງນອນ (↔)',
+    prevV: 'ລາຍໄມ້ໄປຕາມລວງຕັ້ງ (↕)',
+    prevF: 'ໝຸນໄດ້ 90° ເພື່ອປະຢັດ',
+    defaultPart: 'ຊິ້ນສ່ວນ',
+    needParts: 'ກະລຸນາເພີ່ມຊິ້ນສ່ວນກ່ອນ.',
+    copiedHint: 'ກົດຄ້າງທີ່ຂໍ້ຄວາມດ້ານລຸ່ມເພື່ອກັອບປີ້.',
+    exportedHint: 'ສ້າງຮູບແລ້ວ! ບັນທຶກ ຫຼື ແຊຣ໌ໄດ້ເລີຍ.',
+    oversize: 'ຊິ້ນສ່ວນໃຫຍ່ກວ່າແຜ່ນໄມ້',
+    docTitle: 'ໃບສັ່ງຕັດໄມ້ອັດ'
+  },
+  ms: {
+    appTitle: '📐 Kalkulator Potong Papan',
+    sub: 'Susunan automatik ikut saiz papan & mata gergaji (4mm)',
+    maker: 'Dicipta 2023.12.15 · Oleh 이성현',
+    cfgTitle: 'Tetapan Papan & Gergaji',
+    boardW: 'Lebar (mm)',
+    boardH: 'Tinggi (mm)',
+    kerf: 'Gergaji (mm)',
+    clearBtn: 'Padam Semua',
+    addTitle: 'Tambah Bahagian',
+    partName: 'Nama (pilihan)',
+    partPh: 'Cth: Sisi, Rak, Pintu',
+    thick: 'Tebal',
+    pW: 'Lebar (mm · ↔)',
+    pH: 'Tinggi (mm · ↕)',
+    qty: 'Kuantiti',
+    grain: 'Arah Urat Kayu',
+    optH: 'Melintang (↔)',
+    optV: 'Menegak (↕)',
+    optF: 'Bebas (Boleh putar)',
+    addBtn: '+ Tambah',
+    listTitle: 'Senarai Bahagian',
+    sumTitle: 'Jumlah Papan Diperlukan',
+    imgBtn: '📥 Simpan · Kongsi Gambar',
+    txtBtn: '📋 Lihat Teks',
+    promptBtn: '💬 Ringkasan Pesanan',
+    layoutTitle: 'Pelan Pemotongan',
+    legH: 'Melintang (↔)',
+    legV: 'Menegak / Diputar (↕)',
+    modeP: 'Ikut bahagian',
+    modeH: 'Semua Melintang',
+    modeV: 'Semua Menegak',
+    modeF: 'Paling Jimat',
+    emptyList: 'Masukkan saiz dan kuantiti di atas.',
+    emptyLayout: 'Pelan pemotongan akan muncul di sini.',
+    totalBoards: 'Jumlah Papan',
+    sheetUnit: 'kpg',
+    boardSuffix: 'Papan',
+    usage: 'Kegunaan',
+    used: 'Guna',
+    waste: 'Baki',
+    sheetNo: ' Papan',
+    edit: 'Ubah',
+    save: 'Simpan',
+    cancel: 'Batal',
+    gH: 'Lintang',
+    gV: 'Tegak',
+    gF: 'Bebas',
+    prevH: 'Urat kayu melintang (↔)',
+    prevV: 'Urat kayu menegak (↕)',
+    prevF: 'Boleh diputar 90° untuk jimat',
+    defaultPart: 'Bahagian',
+    needParts: 'Sila tambah bahagian dahulu.',
+    copiedHint: 'Tekan lama teks di bawah untuk salin.',
+    exportedHint: 'Gambar siap! Simpan atau kongsi.',
+    oversize: 'Bahagian lebih besar daripada papan',
+    docTitle: 'Arahan Potong Papan'
+  },
+  fa: {
+    appTitle: '📐 محاسبه‌گر برش ورق',
+    sub: 'چیدمان خودکار بر اساس ابعاد ورق و تیغ اره (4mm)',
+    maker: 'ساخت 2023.12.15 · توسط 이성현',
+    cfgTitle: 'تنظیمات ورق و اره',
+    boardW: 'عرض ورق (mm)',
+    boardH: 'طول ورق (mm)',
+    kerf: 'تیغ اره (mm)',
+    clearBtn: 'پاک کردن همه',
+    addTitle: 'افزودن قطعه',
+    partName: 'نام قطعه (اختیاری)',
+    partPh: 'مثلاً: بدنه، طبقه، درب',
+    thick: 'ضخامت',
+    pW: 'عرض (mm · ↔)',
+    pH: 'طول (mm · ↕)',
+    qty: 'تعداد',
+    grain: 'جهت رگه چوب',
+    optH: 'افقی (↔)',
+    optV: 'عمودی (↕)',
+    optF: 'آزاد (قابل چرخش)',
+    addBtn: '+ افزودن',
+    listTitle: 'فهرست قطعات',
+    sumTitle: 'تعداد ورق مورد نیاز',
+    imgBtn: '📥 ذخیره · اشتراک تصویر',
+    txtBtn: '📋 نمایش متنی',
+    promptBtn: '💬 خلاصه سفارش',
+    layoutTitle: 'نقشه برش',
+    legH: 'افقی (↔)',
+    legV: 'عمودی / چرخیده (↕)',
+    modeP: 'بر اساس قطعه',
+    modeH: 'همه افقی',
+    modeV: 'همه عمودی',
+    modeF: 'بهینه‌ترین',
+    emptyList: 'ابعاد و تعداد را در بالا وارد کنید.',
+    emptyLayout: 'نقشه برش پس از افزودن قطعه نمایش داده می‌شود.',
+    totalBoards: 'کل ورق‌ها',
+    sheetUnit: 'ورق',
+    boardSuffix: 'ورق',
+    usage: 'بهره‌وری',
+    used: 'مصرف',
+    waste: 'پرتی',
+    sheetNo: ' ورق',
+    edit: 'ویرایش',
+    save: 'ذخیره',
+    cancel: 'لغو',
+    gH: 'افقی',
+    gV: 'عمودی',
+    gF: 'آزاد',
+    prevH: 'رگه چوب افقی (↔) است',
+    prevV: 'رگه چوب عمودی (↕) است',
+    prevF: 'قابل چرخش ۹۰ درجه برای چیدمان بهتر',
+    defaultPart: 'قطعه',
+    needParts: 'ابتدا حداقل یک قطعه اضافه کنید.',
+    copiedHint: 'برای کپی متن زیر را نگه دارید.',
+    exportedHint: 'تصویر آماده است! ذخیره یا اشتراک بگذارید.',
+    oversize: 'قطعه بزرگ‌تر از ورق است',
+    docTitle: 'برگه دستور برش ورق'
+  }
+};
+
+function getLang() {
+  return localStorage.getItem('cfg_lang') || 'ko';
+}
+function t(key) {
+  const lang = getLang();
+  return (I18N[lang] && I18N[lang][key]) || I18N.ko[key] || key;
+}
+function changeLang(lang) {
+  localStorage.setItem('cfg_lang', lang);
+  applyLang();
+  render();
+}
+function applyLang() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar' || lang === 'ur' || lang === 'fa') ? 'rtl' : 'ltr';
+  document.getElementById('langSel').value = lang;
+  const map = {
+    tAppTitle: 'appTitle', tSub: 'sub', tMaker: 'maker', tCfgTitle: 'cfgTitle',
+    tBoardW: 'boardW', tBoardH: 'boardH', tKerf: 'kerf', tClearBtn: 'clearBtn',
+    tAddTitle: 'addTitle', tPartName: 'partName', tThick: 'thick',
+    tPW: 'pW', tPH: 'pH', tQty: 'qty', tGrain: 'grain',
+    tOptH: 'optH', tOptV: 'optV', tOptF: 'optF', tAddBtn: 'addBtn',
+    tListTitle: 'listTitle', tSumTitle: 'sumTitle',
+    tImgBtn: 'imgBtn', tTxtBtn: 'txtBtn', tPromptBtn: 'promptBtn',
+    tLayoutTitle: 'layoutTitle', tLegH: 'legH', tLegV: 'legV',
+    btnGrainP: 'modeP', btnGrainH: 'modeH', btnGrainV: 'modeV', btnGrainF: 'modeF'
+  };
+  Object.entries(map).forEach(([elId, key]) => {
+    const el = document.getElementById(elId);
+    if (el) el.textContent = t(key);
+  });
+  document.getElementById('pName').placeholder = t('partPh');
+  updateGrainPreview();
+}
+
+const COLORS = ['#3b82f6','#d97706','#10b981','#8b5cf6','#ec4899','#06b6d4','#f97316','#6366f1'];
+const THICKS = ['28T','23T','18T','15T','9T','4.5T','3T'];
+let editingIdx = -1;
+
+function getLayoutMode() {
+  return localStorage.getItem('cfg_layoutMode') || 'part';
+}
+function setLayoutMode(mode) {
+  localStorage.setItem('cfg_layoutMode', mode);
+  render();
+}
+
+function getSettings() {
+  const rawKerf = localStorage.getItem('cfg_kerf');
+  return {
+    boardW: Math.max(100, Number(localStorage.getItem('cfg_boardW') || 2440)),
+    boardH: Math.max(100, Number(localStorage.getItem('cfg_boardH') || 1220)),
+    kerf: (rawKerf === null || rawKerf === '') ? 4 : Math.max(0, Number(rawKerf))
+  };
+}
+function getParts() {
+  try {
+    const raw = localStorage.getItem('parts_v1');
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+function saveParts(parts) {
+  localStorage.setItem('parts_v1', JSON.stringify(parts));
+}
+
+function setBoard(w, h, k) {
+  document.getElementById('boardW').value = w;
+  document.getElementById('boardH').value = h;
+  document.getElementById('kerf').value = k;
+  localStorage.setItem('cfg_boardW', String(w));
+  localStorage.setItem('cfg_boardH', String(h));
+  localStorage.setItem('cfg_kerf', String(k));
+  render();
+}
+
+function clearParts() {
+  saveParts([]);
+  localStorage.setItem('cfg_kerf', '4');
+  render();
+}
+
+function updateGrainPreview() {
+  const box = document.getElementById('grainPreview');
+  if (!box) return;
+  const g = document.getElementById('pGrain').value;
+  if (g === 'vertical') {
+    box.innerHTML = `<span class="grain-preview-box v"></span><span><b>${t('gV')}</b> · ${t('prevV')}</span>`;
+  } else if (g === 'free') {
+    box.innerHTML = `<span class="grain-preview-box f"></span><span><b>${t('gF')}</b> · ${t('prevF')}</span>`;
+  } else {
+    box.innerHTML = `<span class="grain-preview-box h"></span><span><b>${t('gH')}</b> · ${t('prevH')}</span>`;
+  }
+}
+
+const DEFAULT_PART_PRESETS = ['측판','천판','지판','중지','중축','고정선반','이동선반','우라','통판','걸레받이','뒷밴드','뒷판','마이다','상판'];
+
+function getPartPresets() {
+  try {
+    const raw = localStorage.getItem('cfg_partPresets');
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length) return arr;
+    }
+  } catch {}
+  return [...DEFAULT_PART_PRESETS];
+}
+function savePartPresets(list) {
+  localStorage.setItem('cfg_partPresets', JSON.stringify(list));
+}
+function addPresetName(n) {
+  const name = (n || '').trim();
+  if (!name || name === t('defaultPart')) return;
+  const list = getPartPresets();
+  if (!list.includes(name)) {
+    list.push(name);
+    savePartPresets(list);
+  }
+}
+function removePresetName(n) {
+  const list = getPartPresets().filter(x => x !== n);
+  savePartPresets(list);
+  renderNameMenu(list);
+}
+
+function renderNameMenu(list) {
+  const menu = document.getElementById('nameMenu');
+  if (!menu) return;
+  const q = (document.getElementById('pName').value || '').trim();
+  const showAdd = q && !getPartPresets().includes(q);
+  if (!list.length && !showAdd) {
+    menu.style.display = 'none';
+    return;
+  }
+  const addRow = showAdd
+    ? `<button type="button" class="name-ac-item" style="color:var(--accent);" onmousedown="event.preventDefault(); addPresetName('${escapeHtml(q)}'); pickName('${escapeHtml(q)}')" onclick="addPresetName('${escapeHtml(q)}'); pickName('${escapeHtml(q)}')">+ "${escapeHtml(q)}" 목록에 저장</button>`
+    : '';
+  menu.innerHTML = addRow + list.map(n => `
+    <div class="name-ac-row">
+      <button type="button" class="name-ac-item" onmousedown="event.preventDefault(); pickName('${escapeHtml(n)}')" onclick="pickName('${escapeHtml(n)}')">${escapeHtml(n)}</button>
+      <button type="button" class="name-ac-del" onmousedown="event.preventDefault(); removePresetName('${escapeHtml(n)}')" onclick="removePresetName('${escapeHtml(n)}')">✕</button>
+    </div>
+  `).join('');
+  menu.style.display = 'block';
+}
+function openNameMenu() {
+  renderNameMenu(getPartPresets());
+}
+function filterNameMenu() {
+  const all = getPartPresets();
+  const q = (document.getElementById('pName').value || '').trim();
+  if (!q) { renderNameMenu(all); return; }
+  const matched = all.filter(n => n.includes(q));
+  renderNameMenu(matched);
+}
+document.addEventListener('click', e => {
+  const wrap = document.querySelector('.name-ac-wrap');
+  const menu = document.getElementById('nameMenu');
+  if (wrap && menu && !wrap.contains(e.target)) menu.style.display = 'none';
+});
+
+function pickName(n) {
+  const el = document.getElementById('pName');
+  const menu = document.getElementById('nameMenu');
+  if (el) el.value = n;
+  if (menu) menu.style.display = 'none';
+  const wEl = document.getElementById('pW');
+  if (wEl) wEl.focus();
+}
+
+function addPart() {
+  const name = document.getElementById('pName').value.trim() || t('defaultPart');
+  const thick = document.getElementById('pThick').value;
+  const w = Number(document.getElementById('pW').value);
+  const h = Number(document.getElementById('pH').value);
+  const qty = Math.max(1, Number(document.getElementById('pQty').value || 1));
+  const grain = document.getElementById('pGrain').value;
+
+  if (!w || !h || w <= 0 || h <= 0) return;
+
+  addPresetName(document.getElementById('pName').value);
+  const parts = getParts();
+  parts.push({ id: Date.now() + Math.random(), name, thick, w, h, qty, grain });
+  saveParts(parts);
+
+  document.getElementById('pName').value = '';
+  document.getElementById('pW').value = '';
+  document.getElementById('pH').value = '';
+  document.getElementById('pQty').value = '2';
+  render();
+}
+
+function changeQty(idx, delta) {
+  const parts = getParts();
+  if (!parts[idx]) return;
+  parts[idx].qty = Math.max(1, parts[idx].qty + delta);
+  saveParts(parts);
+  render();
+}
+
+function removePart(idx) {
+  const parts = getParts();
+  parts.splice(idx, 1);
+  if (editingIdx === idx) editingIdx = -1;
+  else if (editingIdx > idx) editingIdx--;
+  saveParts(parts);
+  render();
+}
+
+function startEdit(idx) {
+  editingIdx = idx;
+  render();
+}
+function cancelEdit() {
+  editingIdx = -1;
+  render();
+}
+function saveEdit(idx) {
+  const parts = getParts();
+  const p = parts[idx];
+  if (!p) return;
+  const name = document.getElementById('eName').value.trim() || t('defaultPart');
+  const thick = document.getElementById('eThick').value;
+  const w = Number(document.getElementById('eW').value);
+  const h = Number(document.getElementById('eH').value);
+  const qty = Math.max(1, Number(document.getElementById('eQty').value || 1));
+  const grain = document.getElementById('eGrain').value;
+  if (!w || !h || w <= 0 || h <= 0) return;
+
+  parts[idx] = { ...p, name, thick, w, h, qty, grain };
+  saveParts(parts);
+  editingIdx = -1;
+  render();
+}
+
+function packThickness(items, boardW, boardH, kerf, layoutMode) {
+  const expanded = [];
+  const oversized = [];
+  items.forEach((p, idx) => {
+    const effectiveGrain = layoutMode === 'part' ? (p.grain || 'fixed')
+      : layoutMode === 'horizontal' ? 'fixed'
+      : layoutMode === 'vertical' ? 'vertical'
+      : 'free';
+
+    const pw = effectiveGrain === 'vertical' ? p.h : p.w;
+    const ph = effectiveGrain === 'vertical' ? p.w : p.h;
+    const baseRot = effectiveGrain === 'vertical';
+
+    const fitsNormal = pw <= boardW && ph <= boardH;
+    const fitsRot = effectiveGrain === 'free' && ph <= boardW && pw <= boardH;
+    if (!fitsNormal && !fitsRot) {
+      oversized.push(p);
+      return;
+    }
+    for (let i = 0; i < p.qty; i++) {
+      expanded.push({
+        name: p.name, w: pw, h: ph, origW: p.w, origH: p.h,
+        baseRot, allowFree: effectiveGrain === 'free', color: COLORS[idx % COLORS.length]
+      });
+    }
+  });
+
+  expanded.sort((a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || (b.w * b.h) - (a.w * a.h));
+
+  const sheets = [];
+  for (const piece of expanded) {
+    let placed = false;
+    const candidates = [{ w: piece.w, h: piece.h, rot: piece.baseRot }];
+    if (piece.allowFree && piece.w !== piece.h) {
+      candidates.push({ w: piece.h, h: piece.w, rot: true });
+    }
+
+    for (const sheet of sheets) {
+      for (const cand of candidates) {
+        if (cand.w > boardW || cand.h > boardH) continue;
+        for (const shelf of sheet.shelves) {
+          const xStart = shelf.usedW === 0 ? 0 : shelf.usedW + kerf;
+          if (xStart + cand.w <= boardW && cand.h <= shelf.h) {
+            sheet.rects.push({
+              x: xStart, y: shelf.y, w: cand.w, h: cand.h,
+              name: piece.name, origW: piece.origW, origH: piece.origH, rot: cand.rot, color: piece.color
+            });
+            shelf.usedW = xStart + cand.w;
+            placed = true;
+            break;
+          }
+        }
+        if (placed) break;
+        const yStart = sheet.usedH === 0 ? 0 : sheet.usedH + kerf;
+        if (yStart + cand.h <= boardH && cand.w <= boardW) {
+          const shelf = { y: yStart, h: cand.h, usedW: cand.w };
+          sheet.shelves.push(shelf);
+          sheet.usedH = yStart + cand.h;
+          sheet.rects.push({
+            x: 0, y: yStart, w: cand.w, h: cand.h,
+            name: piece.name, origW: piece.origW, origH: piece.origH, rot: cand.rot, color: piece.color
+          });
+          placed = true;
+          break;
+        }
+      }
+      if (placed) break;
+    }
+
+    if (!placed) {
+      let chosen = candidates.find(c => c.w <= boardW && c.h <= boardH) || candidates[0];
+      sheets.push({
+        shelves: [{ y: 0, h: chosen.h, usedW: chosen.w }],
+        usedH: chosen.h,
+        rects: [{
+          x: 0, y: 0, w: chosen.w, h: chosen.h,
+          name: piece.name, origW: piece.origW, origH: piece.origH, rot: chosen.rot, color: piece.color
+        }]
+      });
+    }
+  }
+  return { sheets, oversized };
+}
+
+function thickClass(t) {
+  if (t === '28T') return 't28';
+  if (t === '23T') return 't23';
+  if (t === '18T') return 't18';
+  if (t === '15T') return 't15';
+  if (t === '9T')  return 't9';
+  if (t === '4.5T') return 't45';
+  return 't3';
+}
+
+function render() {
+  const cfg = getSettings();
+  document.getElementById('boardW').value = cfg.boardW;
+  document.getElementById('boardH').value = cfg.boardH;
+  document.getElementById('kerf').value = cfg.kerf;
+
+  const parts = getParts();
+  document.getElementById('partCount').textContent = parts.length;
+
+  const listEl = document.getElementById('partList');
+  if (parts.length === 0) {
+    listEl.innerHTML = `<div class="empty-state">${t('emptyList')}</div>`;
+  } else {
+    listEl.innerHTML = parts.map((p, i) => {
+      if (i === editingIdx) {
+        const opts = THICKS.map(tk => `<option value="${tk}" ${p.thick === tk ? 'selected' : ''}>${tk}</option>`).join('');
+        return `
+          <div class="edit-box">
+            <div class="add-row-1">
+              <div class="field"><label>${t('partName')}</label><input id="eName" type="text" enterkeyhint="next" value="${escapeHtml(p.name)}" onkeydown="if(event.key==='Enter'){event.preventDefault();const el=document.getElementById('eW');el.focus();el.select();}"></div>
+              <div class="field"><label>${t('thick')}</label><select id="eThick">${opts}</select></div>
+            </div>
+            <div class="add-row-2">
+              <div class="field"><label>${t('pW')}</label><input id="eW" type="number" inputmode="numeric" enterkeyhint="next" value="${p.w}" onkeydown="if(event.key==='Enter'){event.preventDefault();const el=document.getElementById('eH');el.focus();el.select();}"></div>
+              <div class="field"><label>${t('pH')}</label><input id="eH" type="number" inputmode="numeric" enterkeyhint="next" value="${p.h}" onkeydown="if(event.key==='Enter'){event.preventDefault();const el=document.getElementById('eQty');el.focus();el.select();}"></div>
+              <div class="field"><label>${t('qty')}</label><input id="eQty" type="number" inputmode="numeric" enterkeyhint="done" value="${p.qty}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEdit(${i});}"></div>
+            </div>
+            <div class="add-row-3">
+              <div class="field">
+                <label>${t('grain')}</label>
+                <select id="eGrain">
+                  <option value="fixed" ${p.grain === 'fixed' ? 'selected' : ''}>${t('gH')}</option>
+                  <option value="vertical" ${p.grain === 'vertical' ? 'selected' : ''}>${t('gV')}</option>
+                  <option value="free" ${p.grain === 'free' ? 'selected' : ''}>${t('gF')}</option>
+                </select>
+              </div>
+              <div class="edit-actions">
+                <button class="btn-ghost" type="button" onclick="cancelEdit()">${t('cancel')}</button>
+                <button class="btn-primary" type="button" onclick="saveEdit(${i})">${t('save')}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      const grainLabel = p.grain === 'free' ? t('gF') : (p.grain === 'vertical' ? t('gV') : t('gH'));
+      const grainBoxCls = p.grain === 'free' ? 'f' : (p.grain === 'vertical' ? 'v' : 'h');
+      return `
+      <div class="part-item">
+        <div class="part-main">
+          <div class="part-top">
+            <span class="badge ${thickClass(p.thick)}">${p.thick}</span>
+            <span>${escapeHtml(p.name)}</span>
+          </div>
+          <div class="part-meta mono" style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+            <span class="grain-preview-box ${grainBoxCls}" style="width:24px;height:15px;"></span>
+            <span>${p.w} × ${p.h} mm · ${p.qty}${t('sheetUnit')} · ${grainLabel}</span>
+          </div>
+        </div>
+        <div class="part-actions">
+          <button class="edit-btn" type="button" onclick="startEdit(${i})">${t('edit')}</button>
+          <button class="qty-btn" type="button" onclick="changeQty(${i},-1)">-</button>
+          <span class="mono" style="min-width:24px;text-align:center;font-weight:700;">${p.qty}</span>
+          <button class="qty-btn" type="button" onclick="changeQty(${i},1)">+</button>
+          <button class="del-btn" type="button" onclick="removePart(${i})" title="✕">✕</button>
+        </div>
+      </div>
+      `;
+    }).join('');
+  }
+
+  const boardArea = cfg.boardW * cfg.boardH;
+  let totalSheets = 0;
+  let totalUsedArea = 0;
+  const summaryHtml = [];
+  const allOversized = [];
+  const sheetsHtml = [];
+
+  const layoutMode = getLayoutMode();
+  for (const tk of THICKS) {
+    const group = parts.filter(p => p.thick === tk);
+    if (group.length === 0) continue;
+    const { sheets, oversized } = packThickness(group, cfg.boardW, cfg.boardH, cfg.kerf, layoutMode);
+    oversized.forEach(o => allOversized.push(o));
+    const count = sheets.length;
+    totalSheets += count;
+
+    let groupArea = 0;
+    sheets.forEach(s => s.rects.forEach(r => { groupArea += r.w * r.h; }));
+    totalUsedArea += groupArea;
+    const eff = count > 0 ? Math.round((groupArea / (count * boardArea)) * 100) : 0;
+
+    summaryHtml.push(`
+      <div class="stat-box ${thickClass(tk)}">
+        <div class="stat-label">${tk} ${t('boardSuffix')}</div>
+        <div class="stat-val mono">${count}${t('sheetUnit')}</div>
+        <div class="stat-sub">${t('usage')} ${eff}%</div>
+      </div>
+    `);
+
+    sheets.forEach((s, idx) => {
+      const sArea = s.rects.reduce((acc, r) => acc + r.w * r.h, 0);
+      const sEff = Math.round((sArea / boardArea) * 100);
+      const bgPatId = `bgGrain_${tk.replace('.','_')}_${idx}`;
+
+      const svgDefs = `
+        <defs>
+          <pattern id="${bgPatId}" width="60" height="60" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="20" x2="60" y2="20" stroke="#c8bfa6" stroke-width="2"/>
+            <line x1="0" y1="45" x2="60" y2="45" stroke="#d5ccb4" stroke-width="1.5"/>
+          </pattern>
+          <pattern id="patH_${idx}_${tk.replace('.','_')}" width="50" height="36" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="12" x2="50" y2="12" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3"/>
+            <line x1="0" y1="28" x2="50" y2="28" stroke="#0f172a" stroke-opacity="0.14" stroke-width="2"/>
+          </pattern>
+          <pattern id="patV_${idx}_${tk.replace('.','_')}" width="36" height="50" patternUnits="userSpaceOnUse">
+            <line x1="12" y1="0" x2="12" y2="50" stroke="#fef08a" stroke-opacity="0.42" stroke-width="3"/>
+            <line x1="28" y1="0" x2="28" y2="50" stroke="#0f172a" stroke-opacity="0.18" stroke-width="2"/>
+          </pattern>
+        </defs>
+      `;
+
+      const svgRects = s.rects.map(r => {
+        const pieceIsH = !r.rot;
+        const patRef = pieceIsH ? `patH_${idx}_${tk.replace('.','_')}` : `patV_${idx}_${tk.replace('.','_')}`;
+        const grainMark = pieceIsH ? `↔ ${t('gH')}` : `↕ ${t('gV')}`;
+        const label = r.w >= 260 && r.h >= 130
+          ? `<text x="${r.x + r.w/2}" y="${r.y + r.h/2 - 22}" text-anchor="middle" fill="#fff" font-size="40" font-weight="700" font-family="Pretendard,sans-serif">${escapeHtml(r.name)}</text>
+             <text x="${r.x + r.w/2}" y="${r.y + r.h/2 + 22}" text-anchor="middle" fill="#f8fafc" font-size="32" font-family="JetBrains Mono,monospace">${r.origW}×${r.origH}</text>
+             <text x="${r.x + r.w/2}" y="${r.y + r.h/2 + 60}" text-anchor="middle" fill="${pieceIsH ? '#e2e8f0' : '#fef08a'}" font-size="28" font-weight="700" font-family="Pretendard,sans-serif">${grainMark}</text>`
+          : '';
+        return `<g>
+          <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.color}" fill-opacity="0.88" stroke="#0f172a" stroke-width="4"/>
+          <rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="url(#${patRef})"/>
+          ${label}
+        </g>`;
+      }).join('');
+
+      sheetsHtml.push(`
+        <div class="sheet-card">
+          <div class="sheet-head">
+            <span><span class="badge ${thickClass(tk)}">${tk}</span> #${idx + 1}${t('sheetNo')}</span>
+            <span class="mono" style="color:var(--ink-muted);">${t('used')} ${sEff}% · ${t('waste')} ${100 - sEff}%</span>
+          </div>
+          <svg class="sheet-svg" viewBox="0 0 ${cfg.boardW} ${cfg.boardH}" preserveAspectRatio="xMidYMid meet">
+            ${svgDefs}
+            <rect x="0" y="0" width="${cfg.boardW}" height="${cfg.boardH}" fill="url(#${bgPatId})"/>
+            ${svgRects}
+          </svg>
+        </div>
+      `);
+    });
+  }
+
+  const summaryGrid = document.getElementById('summaryGrid');
+  if (summaryHtml.length === 0) {
+    summaryGrid.innerHTML = `<div class="stat-box" style="grid-column:1/-1"><div class="stat-label">${t('totalBoards')}</div><div class="stat-val mono">0${t('sheetUnit')}</div><div class="stat-sub">${t('emptyLayout')}</div></div>`;
+    document.getElementById('totalLoss').textContent = '';
+  } else {
+    const overallEff = totalSheets > 0 ? Math.round((totalUsedArea / (totalSheets * boardArea)) * 100) : 0;
+    summaryGrid.innerHTML = summaryHtml.join('');
+    document.getElementById('totalLoss').textContent = `${totalSheets}${t('sheetUnit')} · ${t('usage')} ${overallEff}%`;
+  }
+
+  document.getElementById('warnArea').innerHTML = allOversized.length
+    ? `<div class="warn-box">⚠️ ${t('oversize')} (${cfg.boardW}×${cfg.boardH}): ${allOversized.map(o => `${o.name}(${o.w}×${o.h})`).join(', ')}</div>`
+    : '';
+
+  document.getElementById('sheetNote').textContent = `${cfg.boardW}×${cfg.boardH} · ${cfg.kerf}mm`;
+  const modeMap = { part: 'btnGrainP', horizontal: 'btnGrainH', vertical: 'btnGrainV', free: 'btnGrainF' };
+  Object.entries(modeMap).forEach(([m, id]) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    const active = layoutMode === m;
+    b.style.background = active ? 'var(--accent)' : 'var(--surface)';
+    b.style.color = active ? '#fff' : 'var(--ink)';
+    b.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+  });
+  document.getElementById('sheetsWrap').innerHTML = sheetsHtml.length
+    ? sheetsHtml.join('')
+    : `<div class="empty-state">${t('emptyLayout')}</div>`;
+}
+
+function buildCalculation() {
+  const cfg = getSettings();
+  const parts = getParts();
+  const layoutMode = getLayoutMode();
+  const groups = [];
+  let totalSheets = 0;
+  let totalUsedArea = 0;
+  const allOversized = [];
+
+  for (const tk of THICKS) {
+    const group = parts.filter(p => p.thick === tk);
+    if (group.length === 0) continue;
+    const { sheets, oversized } = packThickness(group, cfg.boardW, cfg.boardH, cfg.kerf, layoutMode);
+    oversized.forEach(o => allOversized.push(o));
+    totalSheets += sheets.length;
+    let groupArea = 0;
+    sheets.forEach(s => s.rects.forEach(r => { groupArea += r.w * r.h; }));
+    totalUsedArea += groupArea;
+    groups.push({ thick: tk, sheets, groupArea });
+  }
+  return { cfg, parts, layoutMode, groups, totalSheets, totalUsedArea, allOversized };
+}
+
+function showExportMsg(msg) {
+  const el = document.getElementById('exportMsg');
+  if (!el) return;
+  el.textContent = msg;
+  setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3500);
+}
+
+function toggleTextSummary() {
+  const box = document.getElementById('textSummaryBox');
+  const area = document.getElementById('textSummaryArea');
+  if (!box || !area) return;
+  if (box.style.display === 'block') {
+    box.style.display = 'none';
+    return;
+  }
+  const { cfg, parts, groups, totalSheets } = buildCalculation();
+  if (parts.length === 0) { showExportMsg(t('needParts')); return; }
+  const lines = [
+    `[${t('docTitle')}]`,
+    `${cfg.boardW}×${cfg.boardH}mm / ${t('kerf')}: ${cfg.kerf}mm`,
+    `${t('totalBoards')}: ${totalSheets}${t('sheetUnit')} (${groups.map(g => `${g.thick} ${g.sheets.length}${t('sheetUnit')}`).join(', ')})`,
+    ``,
+    `[${t('listTitle')}]`
+  ];
+  parts.forEach((p, idx) => {
+    const gTxt = p.grain === 'free' ? t('gF') : (p.grain === 'vertical' ? t('gV') : t('gH'));
+    lines.push(`${idx + 1}. [${p.thick}] ${p.name} : ${p.w}×${p.h}mm × ${p.qty}${t('sheetUnit')} (${gTxt})`);
+  });
+  area.value = lines.join('\n');
+  box.style.display = 'block';
+  showExportMsg(t('copiedHint'));
+}
+
+function exportImage() {
+  const { cfg, parts, groups, totalSheets } = buildCalculation();
+  if (parts.length === 0) { showExportMsg(t('needParts')); return; }
+
+  const W = 1240;
+  const pad = 48;
+  const innerW = W - pad * 2;
+  const sheetDrawH = Math.round(innerW * (cfg.boardH / cfg.boardW));
+  const estH = 260 + parts.length * 44 + groups.reduce((a, g) => a + g.sheets.length * (sheetDrawH + 85), 0) + 120;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = Math.max(1200, estH);
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, canvas.height);
+
+  let y = 52;
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 38px sans-serif';
+  ctx.fillText(t('docTitle'), pad, y);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '18px sans-serif';
+  ctx.fillText(t('maker'), W - pad - 340, y);
+  y += 42;
+  ctx.fillStyle = '#334155';
+  ctx.font = '23px sans-serif';
+  const summaryLine = `${cfg.boardW}×${cfg.boardH}mm · ${cfg.kerf}mm  |  ${t('totalBoards')} ${totalSheets}${t('sheetUnit')} (${groups.map(g => `${g.thick} ${g.sheets.length}${t('sheetUnit')}`).join(', ')})`;
+  ctx.fillText(summaryLine, pad, y);
+  y += 22;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+  y += 38;
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('■ ' + t('listTitle'), pad, y);
+  y += 36;
+  ctx.font = '22px sans-serif';
+  parts.forEach((p, idx) => {
+    const gTxt = p.grain === 'free' ? t('gF') : (p.grain === 'vertical' ? t('gV') : t('gH'));
+    ctx.fillStyle = '#1e293b';
+    ctx.fillText(`${idx + 1}. [${p.thick}] ${p.name}  —  ${p.w} × ${p.h} mm · ${p.qty}${t('sheetUnit')} (${gTxt})`, pad + 10, y);
+    y += 34;
+  });
+
+  y += 20;
+  groups.forEach(g => {
+    g.sheets.forEach((s, idx) => {
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 25px sans-serif';
+      const sArea = s.rects.reduce((acc, r) => acc + r.w * r.h, 0);
+      const sEff = Math.round((sArea / (cfg.boardW * cfg.boardH)) * 100);
+      ctx.fillText(`[${g.thick}] #${idx + 1}${t('sheetNo')} (${t('used')} ${sEff}% · ${t('waste')} ${100 - sEff}%)`, pad, y);
+      y += 16;
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(pad, y, innerW, sheetDrawH);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(pad, y, innerW, sheetDrawH);
+
+      const scaleX = innerW / cfg.boardW;
+      const scaleY = sheetDrawH / cfg.boardH;
+
+      s.rects.forEach(r => {
+        const rx = pad + r.x * scaleX;
+        const ry = y + r.y * scaleY;
+        const rw = r.w * scaleX;
+        const rh = r.h * scaleY;
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rx, ry, rw, rh);
+        ctx.clip();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        if (!r.rot) {
+          for (let gy = ry + 12; gy < ry + rh; gy += 16) {
+            ctx.beginPath(); ctx.moveTo(rx, gy); ctx.lineTo(rx + rw, gy); ctx.stroke();
+          }
+        } else {
+          for (let gx = rx + 12; gx < rx + rw; gx += 16) {
+            ctx.beginPath(); ctx.moveTo(gx, ry); ctx.lineTo(gx, ry + rh); ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        if (rw >= 90 && rh >= 46) {
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.fillText(r.name, rx + rw / 2, ry + rh / 2 - 4);
+          ctx.font = '16px monospace';
+          ctx.fillText(`${r.origW}×${r.origH}${!r.rot ? ' ↔' : ' ↕'}`, rx + rw / 2, ry + rh / 2 + 18);
+          ctx.textAlign = 'left';
+        }
+      });
+
+      y += sheetDrawH + 56;
+    });
+  });
+
+  const finalCanvas = document.createElement('canvas');
+  finalCanvas.width = W;
+  finalCanvas.height = Math.min(canvas.height, y + 20);
+  finalCanvas.getContext('2d').drawImage(canvas, 0, 0);
+
+  const dataUrl = finalCanvas.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = 'panel_cutting_sheet.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showExportMsg(t('exportedHint'));
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+['boardW', 'boardH', 'kerf'].forEach(id => {
+  document.getElementById(id).addEventListener('change', e => {
+    localStorage.setItem('cfg_' + id, e.target.value);
+    render();
+  });
+});
+
+applyLang();
+render();
+</script>
+</body>
+</html>
